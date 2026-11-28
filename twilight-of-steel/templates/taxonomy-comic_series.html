@@ -1,0 +1,60 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group">
+  <!-- wp:breadcrumbs {"showCurrentItem":false,"fontSize":"small"} /-->
+
+  <!-- wp:group {"className":"comic-series-hero","layout":{"type":"default"}} -->
+  <div class="wp-block-group comic-series-hero">
+    <!-- wp:image {"sizeSlug":"large","className":"comic-cover","metadata":{"bindings":{"url":{"source":"twilight/comic-series","args":{"key":"cover"}},"alt":{"source":"twilight/comic-series","args":{"key":"cover"}},"id":{"source":"twilight/comic-series","args":{"key":"cover"}}}}} -->
+    <figure class="wp-block-image size-large comic-cover"><img alt=""/></figure>
+    <!-- /wp:image -->
+
+    <!-- wp:group {"layout":{"type":"default"}} -->
+    <div class="wp-block-group">
+      <!-- wp:query-title {"type":"archive","showPrefix":false,"level":1} /-->
+      <!-- wp:term-description /-->
+    </div>
+    <!-- /wp:group -->
+  </div>
+  <!-- /wp:group -->
+
+  <!-- wp:terms-query {"termQuery":{"perPage":100,"taxonomy":"comic_series","order":"asc","orderBy":"comic_order","include":[],"hideEmpty":false,"showNested":false,"inherit":true},"className":"comic-volumes"} -->
+  <div class="wp-block-terms-query comic-volumes">
+    <!-- wp:term-template {"layout":{"type":"grid","minimumColumnWidth":"9rem"}} -->
+    <!-- wp:image {"sizeSlug":"large","className":"comic-cover","metadata":{"bindings":{"url":{"source":"twilight/comic-series","args":{"key":"cover"}},"alt":{"source":"twilight/comic-series","args":{"key":"cover"}},"id":{"source":"twilight/comic-series","args":{"key":"cover"}}}}} -->
+    <figure class="wp-block-image size-large comic-cover"><img alt=""/></figure>
+    <!-- /wp:image -->
+
+    <!-- wp:term-name {"level":2,"isLink":true} /-->
+
+    <!-- wp:paragraph {"fontSize":"small","metadata":{"bindings":{"content":{"source":"twilight/comic-series","args":{"key":"chapters"}}}}} -->
+    <p class="has-small-font-size"></p>
+    <!-- /wp:paragraph -->
+    <!-- /wp:term-template -->
+  </div>
+  <!-- /wp:terms-query -->
+
+  <!-- wp:query {"query":{"postType":"comic_chapter","inherit":true},"className":"comic-chapters"} -->
+  <div class="wp-block-query comic-chapters">
+    <!-- wp:post-template -->
+    <!-- wp:post-featured-image {"isLink":true,"aspectRatio":"3/2"} /-->
+    <!-- wp:group {"layout":{"type":"default"}} -->
+    <div class="wp-block-group">
+      <!-- wp:post-title {"level":2,"isLink":true} /-->
+      <!-- wp:post-excerpt /-->
+    </div>
+    <!-- /wp:group -->
+    <!-- /wp:post-template -->
+
+    <!-- wp:query-no-results -->
+    <!-- wp:paragraph -->
+    <p>No chapters yet.</p>
+    <!-- /wp:paragraph -->
+    <!-- /wp:query-no-results -->
+  </div>
+  <!-- /wp:query -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

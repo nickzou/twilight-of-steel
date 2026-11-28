@@ -190,10 +190,20 @@ add_action('template_redirect', function () {
 });
 
 // A title's or volume's archive lists its chapters in reading order, all on
-// one page.
+// one page. A title's lists only chapters filed under the title itself; its
+// volumes are listed instead (the theme's taxonomy-comic_series template).
 add_action('pre_get_posts', function (WP_Query $query) {
     if (is_admin() || !$query->is_main_query() || !$query->is_tax('comic_series')) {
         return;
+    }
+
+    $term = get_term_by('slug', basename((string) $query->get('comic_series')), 'comic_series');
+    if ($term) {
+        $query->set('tax_query', [[
+            'taxonomy' => 'comic_series',
+            'terms' => $term->term_id,
+            'include_children' => false,
+        ]]);
     }
 
     $query->set('orderby', ['menu_order' => 'ASC', 'date' => 'ASC']);
