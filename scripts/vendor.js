@@ -8,7 +8,7 @@ const theme = "twilight-of-steel/assets";
 const plugin = "plugins/twilight-of-steel-core/assets";
 
 // Lucide icons the theme uses, by name (https://lucide.dev/icons).
-const icons = ["chevron-down"];
+const icons = ["chevron-down", "chevron-left", "chevron-right"];
 
 mkdirSync(`${theme}/js/vendor`, { recursive: true });
 copyFileSync(

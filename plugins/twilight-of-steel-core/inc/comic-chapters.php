@@ -61,29 +61,89 @@ add_action('carbon_fields_post_meta_container_saved', function (int $post_id) {
     clean_post_cache($post_id);
 });
 
+// The volume a chapter is filed under: its deepest comic_series term, if it's
+// in several. Null for a chapter that isn't filed yet.
+function twilight_chapter_volume(WP_Post $chapter): ?WP_Term
+{
+    $volume = null;
+    $deepest = -1;
+    foreach (get_the_terms($chapter, 'comic_series') ?: [] as $term) {
+        $depth = count(get_ancestors($term->term_id, 'comic_series', 'taxonomy'));
+        if ($depth > $deepest) {
+            [$volume, $deepest] = [$term, $depth];
+        }
+    }
+
+    return $volume;
+}
+
 // Fill %comic_series% in a chapter's URL with its volume's path, e.g.
-// twilight-of-steel/volume-1. A chapter in several terms uses the deepest.
+// twilight-of-steel/volume-1.
 add_filter('post_type_link', function (string $link, WP_Post $post): string {
     if ($post->post_type !== 'comic_chapter' || !str_contains($link, '%comic_series%')) {
         return $link;
     }
 
+    $volume = twilight_chapter_volume($post);
     $path = 'unfiled';
-    $deepest = -1;
-    foreach (get_the_terms($post, 'comic_series') ?: [] as $term) {
-        $ancestors = get_ancestors($term->term_id, 'comic_series', 'taxonomy');
-        if (count($ancestors) > $deepest) {
-            $deepest = count($ancestors);
-            $slugs = array_map(
-                fn (int $id) => get_term($id, 'comic_series')->slug,
-                array_reverse($ancestors)
-            );
-            $path = implode('/', [...$slugs, $term->slug]);
-        }
+    if ($volume) {
+        $slugs = array_map(
+            fn (int $id) => get_term($id, 'comic_series')->slug,
+            array_reverse(get_ancestors($volume->term_id, 'comic_series', 'taxonomy'))
+        );
+        $path = implode('/', [...$slugs, $volume->slug]);
     }
 
     return str_replace('%comic_series%', $path, $link);
 }, 10, 2);
+
+// The chapters before and after this one in its title's reading order:
+// volumes by their Order field (then name), chapters by number within each,
+// so the last chapter of a volume leads to the first of the next.
+// Returns [previous, next]; either may be null.
+function twilight_chapter_neighbours(WP_Post $chapter): array
+{
+    $volume = twilight_chapter_volume($chapter);
+    if (!$volume) {
+        return [null, null];
+    }
+
+    $ancestors = get_ancestors($volume->term_id, 'comic_series', 'taxonomy');
+    $title = $ancestors ? (int) end($ancestors) : $volume->term_id;
+    $volumes = get_terms(['taxonomy' => 'comic_series', 'child_of' => $title, 'hide_empty' => false]);
+    usort($volumes, fn (WP_Term $a, WP_Term $b) => [
+        (int) carbon_get_term_meta($a->term_id, 'comic_order'), $a->name,
+    ] <=> [
+        (int) carbon_get_term_meta($b->term_id, 'comic_order'), $b->name,
+    ]);
+
+    // Chapters filed under the title itself come first.
+    $order = [];
+    foreach ([$title, ...wp_list_pluck($volumes, 'term_id')] as $term_id) {
+        $order = [...$order, ...get_posts([
+            'post_type' => 'comic_chapter',
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+            'orderby' => ['menu_order' => 'ASC', 'date' => 'ASC'],
+            'tax_query' => [[
+                'taxonomy' => 'comic_series',
+                'terms' => $term_id,
+                'include_children' => false,
+            ]],
+        ])];
+    }
+    $order = array_values(array_unique($order));
+
+    $index = array_search($chapter->ID, $order, true);
+    if ($index === false) {
+        return [null, null];
+    }
+
+    return [
+        isset($order[$index - 1]) ? get_post($order[$index - 1]) : null,
+        isset($order[$index + 1]) ? get_post($order[$index + 1]) : null,
+    ];
+}
 
 // Chapters and volumes share the /comics/ prefix, so the chapter rule also
 // catches volume URLs: /comics/<title>/<volume>/ reads as title + chapter

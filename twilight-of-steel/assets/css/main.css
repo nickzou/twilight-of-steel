@@ -289,3 +289,112 @@ main:has(> .codex-hero .wp-block-post-featured-image)
     }
   }
 }
+
+/* Alpine: hide marked elements until Alpine has started. */
+[x-cloak] {
+  /* biome-ignore lint/complexity/noImportantStyles: must beat any display the element sets itself */
+  display: none !important;
+}
+
+/*
+ * Comic chapters (inc/comic-reader.php). Comic pages get the wide width; on
+ * phones they run edge to edge as a strip. Wider than that the reader shows
+ * one page at a time, narrowed to fit the screen, with its controls below.
+ */
+/* The reader replaces the post content block, so main's constrained layout
+   would hold it to the content width. */
+main > .comic-reader {
+  max-width: var(--wp--style--global--wide-size);
+}
+
+.comic-reader .wp-block-twilight-comic-page {
+  max-width: var(--wp--style--global--wide-size);
+}
+
+.comic-reader .wp-block-twilight-comic-page + .wp-block-twilight-comic-page {
+  margin-block-start: var(--wp--style--block-gap);
+}
+
+@media (width <= 480px) {
+  .comic-reader .wp-block-twilight-comic-page {
+    /* biome-ignore lint/complexity/noImportantStyles: the constrained layout centres its children with margin: auto !important */
+    margin-inline: calc(50% - 50vw) !important;
+  }
+}
+
+.comic-reader.is-paged .wp-block-twilight-comic-page:not(.is-current) {
+  display: none;
+}
+
+.comic-reader.is-paged .comic-reader__pages {
+  cursor: pointer;
+  user-select: none;
+  /* Sideways swipes turn the page instead of scrolling. */
+  touch-action: pan-y;
+}
+
+.comic-reader__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+
+.comic-reader__controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.comic-reader__controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: unrelated to the codex menu's svg rules */
+.comic-reader__controls svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.comic-reader__count {
+  min-width: 7em;
+  text-align: center;
+  font-size: var(--wp--preset--font-size--small);
+}
+
+.comic-chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid rgb(0 0 0 / 0.15);
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: unrelated to the codex menu's link rules */
+.comic-chapter-nav a {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.comic-chapter-nav__next {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.comic-chapter-nav a span {
+  font-size: var(--wp--preset--font-size--small);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
