@@ -47,3 +47,65 @@ add_action('carbon_fields_register_fields', function () {
                 ->set_help_text(__('Titles and volumes are listed by this number, lowest first.', 'twilight-of-steel-core')),
         ]);
 });
+
+// Term queries can ask for orderby "comic_order": by the Order field, lowest
+// first, then by name, with no order counting as 0. The theme's Terms Query
+// block lists a title's volumes this way.
+add_filter('terms_clauses', function (array $clauses, array $taxonomies, array $args): array {
+    if (($args['orderby'] ?? '') !== 'comic_order') {
+        return $clauses;
+    }
+
+    global $wpdb;
+    $clauses['join'] .= " LEFT JOIN {$wpdb->termmeta} AS comic_order"
+        . " ON comic_order.term_id = t.term_id AND comic_order.meta_key = '_comic_order'";
+    $clauses['orderby'] = 'ORDER BY CAST(COALESCE(comic_order.meta_value, 0) AS SIGNED), t.name';
+    $clauses['order'] = 'ASC';
+
+    return $clauses;
+}, 10, 3);
+
+// A title's or volume's details for block bindings: "cover" for an Image
+// block's url, alt and id, "chapters" for a Paragraph ("3 chapters"). The term
+// is the one a Terms Query block is listing, or else the archive's own.
+add_action('init', function () {
+    register_block_bindings_source('twilight/comic-series', [
+        'label' => __('Title or volume', 'twilight-of-steel-core'),
+        'uses_context' => ['termId', 'taxonomy'],
+        'get_value_callback' => function (array $args, WP_Block $block, string $attribute) {
+            $term_id = ($block->context['taxonomy'] ?? '') === 'comic_series'
+                ? (int) ($block->context['termId'] ?? 0)
+                : (is_tax('comic_series') ? get_queried_object_id() : 0);
+            if (!$term_id) {
+                return null;
+            }
+
+            switch ($args['key'] ?? '') {
+                case 'cover':
+                    $image = (int) carbon_get_term_meta($term_id, 'comic_cover');
+                    if (!$image) {
+                        return '';
+                    }
+                    return match ($attribute) {
+                        'id' => $image,
+                        'alt' => get_post_meta($image, '_wp_attachment_image_alt', true) ?: get_term($term_id)->name,
+                        default => wp_get_attachment_image_url($image, 'large') ?: '',
+                    };
+
+                case 'chapters':
+                    $count = (int) get_term($term_id)->count;
+                    /* translators: %s: number of chapters. */
+                    return sprintf(_n('%s chapter', '%s chapters', $count, 'twilight-of-steel-core'), number_format_i18n($count));
+            }
+
+            return null;
+        },
+    ]);
+});
+
+// The same order over the REST API, which the Terms Query block's editor
+// preview uses.
+add_filter('rest_comic_series_collection_params', function (array $params): array {
+    $params['orderby']['enum'][] = 'comic_order';
+    return $params;
+});
