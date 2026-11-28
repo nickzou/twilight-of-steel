@@ -3,7 +3,7 @@
 // Comic chapters: one post per chapter, filed under its volume in
 // comic-series.php. The chapter's pages and panels will be blocks in its
 // content. Chapters live at /comics/<title>/<volume>/<chapter>/ and are read
-// in chapter-number order.
+// in chapter-number order. /comics/ itself lists the titles.
 
 use Carbon_Fields\Container;
 use Carbon_Fields\Field;
@@ -28,6 +28,7 @@ function twilight_register_comic_chapters(): void
         'menu_icon' => 'dashicons-format-gallery',
         'menu_position' => 21,
         'supports' => ['title', 'editor', 'excerpt', 'thumbnail', 'revisions'],
+        'has_archive' => 'comics',
         'rewrite' => ['slug' => 'comics/%comic_series%', 'with_front' => false],
     ]);
 }

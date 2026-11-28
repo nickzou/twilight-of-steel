@@ -28,7 +28,7 @@ foreach (['fields', 'views', 'codex', 'codex-types', 'comic-chapters', 'comic-se
 add_action('init', function () {
     global $wp_rewrite;
 
-    $fingerprint = md5(serialize([$wp_rewrite->extra_permastructs, $wp_rewrite->rewritecode]));
+    $fingerprint = md5(serialize([$wp_rewrite->extra_permastructs, $wp_rewrite->extra_rules_top, $wp_rewrite->rewritecode]));
     if (get_option('twilight_rewrite_fingerprint') !== $fingerprint) {
         flush_rewrite_rules(false);
         update_option('twilight_rewrite_fingerprint', $fingerprint);

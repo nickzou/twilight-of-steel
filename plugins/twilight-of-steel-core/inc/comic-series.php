@@ -93,7 +93,11 @@ add_action('init', function () {
                     };
 
                 case 'chapters':
-                    $count = (int) get_term($term_id)->count;
+                    // A title's chapters are mostly in its volumes.
+                    $count = array_sum(array_map(
+                        fn (int $id) => (int) get_term($id)->count,
+                        [$term_id, ...get_term_children($term_id, 'comic_series')]
+                    ));
                     /* translators: %s: number of chapters. */
                     return sprintf(_n('%s chapter', '%s chapters', $count, 'twilight-of-steel-core'), number_format_i18n($count));
             }
