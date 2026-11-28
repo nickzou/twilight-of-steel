@@ -402,12 +402,13 @@ main > .comic-reader {
 /*
  * Title and volume pages (templates/taxonomy-comic_series.html): the cover
  * beside the name and description, then a title's volumes as a grid of covers,
- * then chapters.
+ * then chapters. /comics/ (templates/archive-comic_chapter.html) lists the
+ * titles with the same cover grid.
  */
 /* Covers are portrait; a volume without one gets a blank of the same shape. */
 /* biome-ignore lint/style/noDescendingSpecificity: unrelated to the codex hero's image */
 .comic-cover img,
-.comic-volumes .wp-block-term:not(:has(.comic-cover))::before {
+.comic-covers .wp-block-term:not(:has(.comic-cover))::before {
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
@@ -433,47 +434,47 @@ main > .comic-reader {
   margin-block-start: 0;
 }
 
-.comic-volumes .wp-block-term-template {
+.comic-covers .wp-block-term-template {
   padding: 0;
   list-style: none;
 }
 
 /* The volume's name links the whole card. */
-.comic-volumes .wp-block-term {
+.comic-covers .wp-block-term {
   position: relative;
 }
 
-.comic-volumes .wp-block-term-name {
+.comic-covers .wp-block-term-name {
   margin: 0.75rem 0 0;
   font-size: 1.25rem;
 }
 
-.comic-volumes .wp-block-term-name a {
+.comic-covers .wp-block-term-name a {
   color: inherit;
   text-decoration: none;
 }
 
-.comic-volumes .wp-block-term-name a::after {
+.comic-covers .wp-block-term-name a::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.comic-volumes .wp-block-term:hover .wp-block-term-name a,
-.comic-volumes .wp-block-term-name a:focus-visible {
+.comic-covers .wp-block-term:hover .wp-block-term-name a,
+.comic-covers .wp-block-term-name a:focus-visible {
   text-decoration: underline;
 }
 
-.comic-volumes .wp-block-term p {
+.comic-covers .wp-block-term p {
   margin: 0.25rem 0 0;
   opacity: 0.7;
 }
 
-.comic-volumes .comic-cover {
+.comic-covers .comic-cover {
   margin: 0;
 }
 
-.comic-volumes .wp-block-term:not(:has(.comic-cover))::before {
+.comic-covers .wp-block-term:not(:has(.comic-cover))::before {
   content: "";
   background: rgb(0 0 0 / 0.06);
 }
