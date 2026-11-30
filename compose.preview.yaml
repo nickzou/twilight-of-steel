@@ -1,0 +1,63 @@
+# Preview override: one throwaway site per pull request. Used together with
+# compose.yaml by scripts/preview.sh, which gives each preview its own
+# project (tos-pr-<number>), directory and .env on the server:
+#   docker compose -f compose.yaml -f compose.preview.yaml up -d -V
+#
+# Like production, the server-wide Traefik container routes and serves TLS
+# (an entrypoint named `websecure`, a resolver named `letsencrypt`). Every
+# preview sits behind basic auth. Router names carry the preview's name, as
+# they're shared across all of Traefik.
+
+x-wordpress-env: &wordpress-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${DB_NAME:-wordpress}
+  WORDPRESS_DB_USER: ${DB_USER:-wordpress}
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?}
+  # Not production: allows `wp twilight seed`.
+  WP_ENVIRONMENT_TYPE: staging
+  # $$ keeps compose from interpolating PHP variables.
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_HOME', 'https://${PREVIEW_HOST}');
+    define('WP_SITEURL', 'https://${PREVIEW_HOST}');
+    if (($$_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') {
+      $$_SERVER['HTTPS'] = 'on';
+    }
+
+services:
+  wordpress:
+    image: ghcr.io/nickzou/twilight-of-steel:${IMAGE_TAG:?}
+    build: !reset null
+    ports: !reset []
+    restart: unless-stopped
+    networks:
+      - default
+      - proxy
+    environment: *wordpress-env
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.${PREVIEW_NAME:?}.loadbalancer.server.port=80
+      - traefik.http.routers.${PREVIEW_NAME}.rule=Host(`${PREVIEW_HOST:?}`)
+      - traefik.http.routers.${PREVIEW_NAME}.entrypoints=websecure
+      - traefik.http.routers.${PREVIEW_NAME}.tls.certresolver=letsencrypt
+      - traefik.http.routers.${PREVIEW_NAME}.middlewares=${PREVIEW_NAME}-auth
+      # user:hash, from htpasswd; preview.sh writes it to .env single-quoted.
+      - traefik.http.middlewares.${PREVIEW_NAME}-auth.basicauth.users=${PREVIEW_BASIC_AUTH:?}
+      - traefik.http.middlewares.${PREVIEW_NAME}-auth.basicauth.realm=Twilight of Steel preview
+
+  # WP-CLI for preview.sh (install, seed). Only runs when called:
+  #   docker compose ... run --rm cli wp <command>
+  cli:
+    image: wordpress:cli-php8.4
+    profiles: [tools]
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes_from:
+      - wordpress
+    environment: *wordpress-env
+
+networks:
+  proxy:
+    external: true

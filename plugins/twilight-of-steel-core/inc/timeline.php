@@ -42,7 +42,9 @@ WP_CLI::add_command('twilight migrate-timelines', function (array $args, array $
             continue;
         }
 
-        $result = wp_update_post(['ID' => $post->ID, 'post_content' => serialize_blocks($blocks)], true);
+        // Slashed: wp_update_post() unslashes, which would strip the \u escapes
+        // serialize_blocks() puts in attributes.
+        $result = wp_update_post(wp_slash(['ID' => $post->ID, 'post_content' => serialize_blocks($blocks)]), true);
         if (is_wp_error($result)) {
             WP_CLI::warning(sprintf('#%d: %s', $post->ID, $result->get_error_message()));
             continue;
