@@ -26,7 +26,8 @@
     color-mix(in srgb, currentColor 20%, transparent);
 }
 
-.timeline-event:last-child::before {
+/* last-of-type, not last-child: in the editor the add-event button comes last. */
+.timeline-event:last-of-type::before {
   display: none;
 }
 
@@ -42,7 +43,7 @@
   background: currentColor;
 }
 
-.timeline-event:last-child {
+.timeline-event:last-of-type {
   padding-block-end: 0;
 }
 
@@ -61,4 +62,10 @@
 
 .timeline-description > p {
   margin-block-start: 0;
+}
+
+/* In the editor, a title linked to a Codex entry takes the theme's link
+   colour (its accent, if it has one), as its link will on the site. */
+.timeline-title.is-linked {
+  color: var(--wp--preset--color--accent, currentColor);
 }

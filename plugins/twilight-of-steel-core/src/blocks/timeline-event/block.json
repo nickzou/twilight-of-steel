@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/timeline-event",
+  "title": "Event",
+  "category": "widgets",
+  "icon": "marker",
+  "description": "One event on a timeline: its date, title and description, optionally linked to a Codex entry.",
+  "textdomain": "twilight-of-steel-core",
+  "parent": ["twilight/timeline"],
+  "allowedBlocks": ["core/paragraph", "core/list"],
+  "attributes": {
+    "date": {
+      "type": "string",
+      "default": ""
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "entry": {
+      "type": "number"
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}
