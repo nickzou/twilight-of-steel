@@ -1,0 +1,139 @@
+name: Preview
+
+# A throwaway site per pull request, at https://pr-<number>.twilightofsteel.com
+# behind basic auth (scripts/preview.sh). Opening a PR creates it, each push
+# redeploys it, and closing or merging the PR deletes it.
+#
+# Secrets, in the `preview` environment: SSH_HOST, SSH_USER, SSH_KEY,
+# SSH_KNOWN_HOSTS (as for production) and PREVIEW_PASSWORD (basic auth user
+# "preview", WordPress user "admin").
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+# One run per PR at a time. A new push cancels a deploy still running; the
+# teardown is never cancelled.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  PREVIEW_DIR: /srv/twilight-of-steel-previews
+  NUMBER: ${{ github.event.pull_request.number }}
+  URL: https://pr-${{ github.event.pull_request.number }}.twilightofsteel.com
+
+jobs:
+  deploy:
+    # PRs from forks get no secrets, so they get no preview.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: preview
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: write
+    env:
+      TAG: pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy compose files and script
+        run: |
+          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" "mkdir -p $PREVIEW_DIR"
+          scp -i ~/.ssh/id_deploy compose.yaml compose.preview.yaml scripts/preview.sh \
+            "$SSH_USER@$SSH_HOST:$PREVIEW_DIR/"
+      - name: Deploy
+        # The password goes on stdin, so it never appears in a command line.
+        env:
+          PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
+        run: |
+          printf '%s\n' "$PREVIEW_PASSWORD" | ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" \
+            "sh $PREVIEW_DIR/preview.sh up $NUMBER $TAG"
+      - name: Smoke test
+        # 401 is success: the site is up, behind basic auth.
+        run: |
+          for _ in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/" || true)
+            [ "$code" = 401 ] && exit 0
+            sleep 6
+          done
+          echo "Expected 401 from $URL, got $code" >&2
+          exit 1
+      - name: Link the preview on the PR
+        # One comment per PR, found by its marker and updated in place.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="<!-- preview -->
+          **Preview:** $URL
+
+          User \`preview\`; WordPress admin \`admin\`. Both use the \`PREVIEW_PASSWORD\` secret.
+
+          Deployed ${SHA:0:7}. Deleted when this PR closes."
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- preview -->")) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body"
+          fi
+
+  teardown:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: preview
+    permissions:
+      pull-requests: write
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+    steps:
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Delete the preview
+        run: |
+          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" \
+            "if [ -f $PREVIEW_DIR/preview.sh ]; then sh $PREVIEW_DIR/preview.sh down $NUMBER; fi"
+      - name: Note it on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- preview -->")) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" \
+              -f body=$'<!-- preview -->\n**Preview:** deleted when this PR closed.' >/dev/null
+          fi

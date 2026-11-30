@@ -14,3 +14,4 @@ plugins/.gitkeep
 .github
 compose.prod.yaml
 compose.override.yaml
+compose.preview.yaml
