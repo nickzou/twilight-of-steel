@@ -76,7 +76,7 @@ const bubbleElement = (
 function loadBubbleFont(stage: HTMLElement): Promise<unknown> {
   const family =
     getComputedStyle(stage).getPropertyValue("--twilight-bubble-font").trim() ||
-    '"Comic Neue"';
+    '"Anime Ace"';
   const { fonts } = stage.ownerDocument;
   return Promise.all(
     ["", "bold ", "italic ", "italic bold "].map((style) =>

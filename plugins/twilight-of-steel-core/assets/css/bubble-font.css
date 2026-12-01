@@ -1,39 +1,32 @@
 /*
- * Comic Neue, the speech-bubble lettering (SIL Open Font License; see
- * ../fonts/comic-neue-LICENSE.txt). Copied from @fontsource/comic-neue by
- * scripts/vendor.js. Loaded with the Panel block (inc/comic-blocks.php).
+ * Anime Ace 2.0 BB, the speech-bubble lettering, by Nate Piekos / Blambot
+ * (freeware for independent comics; see ../fonts/anime-ace-LICENSE.txt,
+ * which must stay with the font files). Loaded with the Panel block
+ * (inc/comic-blocks.php). There's no bold italic; browsers slant the bold.
  *
  * font-display: block: bubble outlines are drawn to fit the text in this
  * font, so text briefly hidden beats text in a fallback spilling out of them.
  */
 @font-face {
-  font-family: "Comic Neue";
+  font-family: "Anime Ace";
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("../fonts/comic-neue-latin-400-normal.woff2") format("woff2");
+  src: url("../fonts/anime-ace-regular.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: "Comic Neue";
+  font-family: "Anime Ace";
   font-style: italic;
   font-weight: 400;
   font-display: block;
-  src: url("../fonts/comic-neue-latin-400-italic.woff2") format("woff2");
+  src: url("../fonts/anime-ace-italic.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: "Comic Neue";
+  font-family: "Anime Ace";
   font-style: normal;
   font-weight: 700;
   font-display: block;
-  src: url("../fonts/comic-neue-latin-700-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Comic Neue";
-  font-style: italic;
-  font-weight: 700;
-  font-display: block;
-  src: url("../fonts/comic-neue-latin-700-italic.woff2") format("woff2");
+  src: url("../fonts/anime-ace-bold.ttf") format("truetype");
 }
