@@ -53,10 +53,10 @@
   margin: 0;
   padding: 0.3em 0.4em;
   color: #111;
-  /* Comic Neue: assets/css/bubble-font.css. A theme can set its own. */
+  /* Anime Ace: assets/css/bubble-font.css. A theme can set its own. */
   font-family: var(
     --twilight-bubble-font,
-    "Comic Neue",
+    "Anime Ace",
     "Comic Sans MS",
     cursive
   );
