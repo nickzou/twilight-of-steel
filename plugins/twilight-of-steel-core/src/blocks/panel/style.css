@@ -53,7 +53,13 @@
   margin: 0;
   padding: 0.3em 0.4em;
   color: #111;
-  font-family: var(--twilight-bubble-font, inherit);
+  /* Comic Neue: assets/css/bubble-font.css. A theme can set its own. */
+  font-family: var(
+    --twilight-bubble-font,
+    "Comic Neue",
+    "Comic Sans MS",
+    cursive
+  );
   line-height: 1.2;
   text-align: center;
   overflow-wrap: break-word;

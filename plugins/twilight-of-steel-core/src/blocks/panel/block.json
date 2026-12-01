@@ -57,6 +57,6 @@
     "dimensions": {}
   },
   "editorScript": "file:./index.js",
-  "style": "file:./style-index.css",
+  "style": ["file:./style-index.css", "twilight-bubble-font"],
   "render": "file:./render.php"
 }

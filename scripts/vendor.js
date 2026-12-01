@@ -36,3 +36,15 @@ copyFileSync(
   "node_modules/comicaljs/LICENSE.md",
   `${plugin}/js/vendor/comical-LICENSE.md`,
 );
+
+// Comic Neue, the speech-bubble lettering (assets/css/bubble-font.css): the
+// styles bubble text can use, regular and bold, upright and italic.
+const comicNeue = "node_modules/@fontsource/comic-neue";
+mkdirSync(`${plugin}/fonts`, { recursive: true });
+copyFileSync(`${comicNeue}/LICENSE`, `${plugin}/fonts/comic-neue-LICENSE.txt`);
+for (const style of ["400-normal", "400-italic", "700-normal", "700-italic"]) {
+  copyFileSync(
+    `${comicNeue}/files/comic-neue-latin-${style}.woff2`,
+    `${plugin}/fonts/comic-neue-latin-${style}.woff2`,
+  );
+}
