@@ -22,6 +22,15 @@ add_filter('render_block_data', function (array $block): array {
     return $block;
 });
 
+// The bubble lettering's @font-face rules. The Panel block lists this handle
+// as one of its styles (block.json), so the font loads wherever a panel does,
+// the editor canvas included. It isn't in the block's built CSS because the
+// font files live outside src/, which is all the Docker build sees.
+add_action('init', function () {
+    $file = dirname(__DIR__) . '/assets/css/bubble-font.css';
+    wp_register_style('twilight-bubble-font', plugins_url('assets/css/bubble-font.css', __DIR__), [], (string) filemtime($file));
+}, 9);
+
 // Comic pages belong in chapters only.
 add_filter('allowed_block_types_all', function (array|bool $allowed, WP_Block_Editor_Context $context): array|bool {
     if ($context->post?->post_type === 'comic_chapter') {

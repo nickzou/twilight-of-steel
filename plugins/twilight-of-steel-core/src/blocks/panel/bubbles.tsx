@@ -69,6 +69,22 @@ const bubbleElement = (
 ): HTMLElement | null =>
   stage?.querySelector<HTMLElement>(`[data-bubble-id="${id}"]`) ?? null;
 
+// Loads the bubble lettering in each style bubble text can use, so comical-js
+// measures text in it. A browser fetches a font only once text needs it, which
+// for a panel's first bubble is after comical-js has measured it. The family
+// is a theme's --twilight-bubble-font, or the default in style.css.
+function loadBubbleFont(stage: HTMLElement): Promise<unknown> {
+  const family =
+    getComputedStyle(stage).getPropertyValue("--twilight-bubble-font").trim() ||
+    '"Comic Neue"';
+  const { fonts } = stage.ownerDocument;
+  return Promise.all(
+    ["", "bold ", "italic ", "italic bold "].map((style) =>
+      fonts.load(`${style}1em ${family}`).catch(() => []),
+    ),
+  );
+}
+
 // The outlines as a standalone SVG for the site, scaled to the panel by CSS.
 // Without the comical-generated class, so comical-js never mistakes a saved
 // drawing for one of its own.
@@ -185,11 +201,26 @@ export function BubbleStage({
       outlinesRef.current.innerHTML = isEditing ? "" : outlines;
   }, [outlines, isEditing]);
 
-  // comical-js runs while the panel is selected.
+  // comical-js runs while the panel is selected. It sizes each outline to its
+  // bubble's text, so it waits for the lettering font (assets/css/bubble-font.css):
+  // measured in a fallback font, the outlines wouldn't fit on the site.
   useEffect(() => {
     const stage = stageRef.current;
     if (!isEditing || !stage) return;
 
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    loadBubbleFont(stage).then(() => {
+      if (!cancelled) stop = startComical(stage);
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [isEditing, stageRef]);
+
+  // Starts comical-js on the stage; returns a function that stops it.
+  function startComical(stage: HTMLDivElement): () => void {
     const { Comical, Bubble } = comical(stage);
     Comical.startEditing([stage]);
     Comical.setActiveBubbleListener((element) =>
@@ -227,7 +258,7 @@ export function BubbleStage({
         svg.remove();
       latest.current.onActivate(null);
     };
-  }, [isEditing, stageRef]);
+  }
 
   // Redraw when bubbles are added, removed or restyled. (Moves and text
   // changes comical-js notices by itself.)
