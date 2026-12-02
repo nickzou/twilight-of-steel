@@ -54,7 +54,15 @@
   "supports": {
     "html": false,
     "reusable": false,
-    "dimensions": {}
+    "dimensions": {},
+    "__experimentalBorder": {
+      "color": true,
+      "width": true,
+      "__experimentalDefaultControls": {
+        "color": true,
+        "width": true
+      }
+    }
   },
   "editorScript": "file:./index.js",
   "style": ["file:./style-index.css", "twilight-bubble-font"],

@@ -1,6 +1,8 @@
 /* A panel keeps its shape at every size: bubbles (to come) are positioned
    within it, so it can be resized and moved, but never reshaped. The
-   artwork is cropped to that shape around its focal point. */
+   artwork is cropped to that shape around its focal point.
+   The border is the default; its width and colour can be set per panel
+   (border block support), which overrides it with inline styles. */
 .wp-block-twilight-panel {
   position: relative;
   margin: 0;
