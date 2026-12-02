@@ -267,17 +267,13 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                 colorValue: borderColor,
                 gradientValue: borderGradient,
                 isShownByDefault: true,
-                // One or the other: a gradient takes the colour's place.
+                // One or the other: picking either, the control clears the
+                // other itself (calling its handler with no value), so each
+                // handler sets only its own.
                 onColorChange: (value?: string) =>
-                  setAttributes({
-                    borderColor: value || undefined,
-                    borderGradient: undefined,
-                  }),
+                  setAttributes({ borderColor: value || undefined }),
                 onGradientChange: (value?: string) =>
-                  setAttributes({
-                    borderGradient: value || undefined,
-                    borderColor: undefined,
-                  }),
+                  setAttributes({ borderGradient: value || undefined }),
                 resetAllFilter: (attrs: Partial<Attributes>) => ({
                   ...attrs,
                   borderColor: undefined,
