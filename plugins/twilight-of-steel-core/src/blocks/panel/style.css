@@ -7,46 +7,60 @@
   background: #e8e4dc;
 }
 
-/* Overlap: a panel can be moved off its place in the page grid, by a share
-   of its own size, and layered over its neighbours (render.php,
-   index.tsx). Offsets only apply above the phone breakpoint (WordPress's
-   @mobile, 480px): on phones panels stack, and would be pushed off-screen. */
+/*
+ * The panel's look: its border, overlap and focal point (look.ts). Each
+ * value comes in as --twilight-d-* for every size and, if set for phones,
+ * --twilight-m-* for 480px and narrower (WordPress's @mobile breakpoint),
+ * falling back to the first. Offsets don't fall back: on phones panels
+ * stack, and would be pushed off-screen.
+ */
 .wp-block-twilight-panel {
-  z-index: var(--twilight-layer, auto);
+  --twilight-stroke-width: var(--twilight-d-stroke-width, 3px);
+  --twilight-stroke-color: var(--twilight-d-stroke-color, #111);
+  --twilight-border-gradient: var(--twilight-d-border-gradient, none);
+  --twilight-stroke-align: var(--twilight-d-stroke-align, 0);
+  --twilight-focal: var(--twilight-d-focal, 50% 50%);
+  z-index: var(--twilight-d-layer, auto);
+  translate: var(--twilight-d-offset-x, 0) var(--twilight-d-offset-y, 0);
 }
 
-@media (width > 480px) {
+@media (width <= 480px) {
   .wp-block-twilight-panel {
-    translate: var(--twilight-offset-x, 0) var(--twilight-offset-y, 0);
+    --twilight-stroke-width: var(
+      --twilight-m-stroke-width,
+      var(--twilight-d-stroke-width, 3px)
+    );
+    --twilight-stroke-color: var(
+      --twilight-m-stroke-color,
+      var(--twilight-d-stroke-color, #111)
+    );
+    --twilight-border-gradient: var(
+      --twilight-m-border-gradient,
+      var(--twilight-d-border-gradient, none)
+    );
+    --twilight-stroke-align: var(
+      --twilight-m-stroke-align,
+      var(--twilight-d-stroke-align, 0)
+    );
+    --twilight-focal: var(--twilight-m-focal, var(--twilight-d-focal, 50% 50%));
+    z-index: var(--twilight-m-layer, var(--twilight-d-layer, auto));
+    translate: var(--twilight-m-offset-x, 0) var(--twilight-m-offset-y, 0);
   }
 }
 
 /* The stroke, drawn over the artwork (under the bubbles) like an
-   illustration program's: it sits inside the panel's edge, across it or
-   outside it, and the panel keeps its size either way. Its width, colour
-   and gradient are set per panel (render.php, index.tsx). The panel itself
-   doesn't clip, so a stroke can reach past its edge; its layers do. */
+   illustration program's: inside the panel's edge (align 0), across it
+   (0.5) or outside it (1), and the panel keeps its size either way. A
+   gradient, if any, replaces the colour. The panel itself doesn't clip, so
+   a stroke can reach past its edge; its layers do. */
 .wp-block-twilight-panel::before {
-  --twilight-stroke-offset: 0px;
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--twilight-stroke-offset));
+  inset: calc(-1 * var(--twilight-stroke-align) * var(--twilight-stroke-width));
   box-sizing: border-box;
-  border: var(--twilight-stroke-width, 3px) solid
-    var(--twilight-stroke-color, #111);
-  pointer-events: none;
-}
-
-.wp-block-twilight-panel.is-stroke-center::before {
-  --twilight-stroke-offset: calc(var(--twilight-stroke-width, 3px) / 2);
-}
-
-.wp-block-twilight-panel.is-stroke-outside::before {
-  --twilight-stroke-offset: var(--twilight-stroke-width, 3px);
-}
-
-.wp-block-twilight-panel.has-border-gradient::before {
+  border: var(--twilight-stroke-width) solid var(--twilight-stroke-color);
   border-image: var(--twilight-border-gradient) 1;
+  pointer-events: none;
 }
 
 .wp-block-twilight-panel img {
@@ -54,6 +68,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--twilight-focal);
 }
 
 /*

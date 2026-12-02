@@ -61,6 +61,10 @@
       "type": "number",
       "default": 0
     },
+    "mobile": {
+      "type": "object",
+      "default": {}
+    },
     "borderAlign": {
       "type": "string",
       "enum": ["inside", "center", "outside"],

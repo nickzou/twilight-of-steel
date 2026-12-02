@@ -18,6 +18,7 @@ import { type BlockConfiguration, registerBlockType } from "@wordpress/blocks";
 import {
   Button,
   FocalPointPicker,
+  Notice,
   PanelBody,
   RangeControl,
   SelectControl,
@@ -29,7 +30,7 @@ import {
 } from "@wordpress/components";
 import { useDispatch, useSelect } from "@wordpress/data";
 import { useRef, useState } from "@wordpress/element";
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 import type { CSSProperties } from "react";
 import metadata from "./block.json";
 import {
@@ -39,78 +40,39 @@ import {
   restyle,
   stageHeight,
 } from "./bubbles";
+import {
+  BORDER_DEFAULT,
+  BORDER_MAX,
+  type BorderAlign,
+  DEFAULT_LOOK,
+  type FocalPoint,
+  LAYER_MAX,
+  type Look,
+  lookVars,
+  type MobileLook,
+  mobileLook,
+  OFFSET_MAX,
+} from "./look";
 import "./style.css";
 
-type FocalPoint = { x: number; y: number };
-
-type Attributes = {
+type Attributes = Look & {
   id?: number;
   url?: string;
   alt: string;
   aspectRatio: string;
-  focalPoint: FocalPoint;
   bubbles: PanelBubble[];
   outlines: string;
-  borderWidth: number;
-  borderColor?: string;
-  borderGradient?: string;
-  borderAlign: BorderAlign;
-  offsetX: number;
-  offsetY: number;
-  layer: number;
+  mobile: MobileLook;
 };
 
-type BorderAlign = "inside" | "center" | "outside";
+const LOOK_KEYS = Object.keys(DEFAULT_LOOK).concat([
+  "borderColor",
+  "borderGradient",
+]) as (keyof Look)[];
 
-// The border's width in px, up to BORDER_MAX (render.php clamps it too).
-const BORDER_MAX = 10;
-const BORDER_DEFAULT = 3;
-
-// Overlap: a panel's offset from its place in the page grid, in percent of
-// its own width and height (so it scales with the panel), and its layer,
-// higher drawing over lower. render.php clamps both too.
-const OFFSET_MAX = 50;
-const LAYER_MAX = 10;
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
-
-const overlapStyle = ({ offsetX, offsetY, layer }: Attributes) => ({
-  ...(offsetX && {
-    "--twilight-offset-x": `${clamp(offsetX, -OFFSET_MAX, OFFSET_MAX)}%`,
-  }),
-  ...(offsetY && {
-    "--twilight-offset-y": `${clamp(offsetY, -OFFSET_MAX, OFFSET_MAX)}%`,
-  }),
-  ...(layer && { "--twilight-layer": clamp(Math.round(layer), 0, LAYER_MAX) }),
-});
-
-// The panel's stroke (style.css). It's drawn over the panel rather than as
-// a CSS border, so it can sit inside, across or outside the panel's edge;
-// render.php does the same on the site. A gradient takes the colour's place.
-const strokeProps = ({
-  borderWidth,
-  borderColor,
-  borderGradient,
-  borderAlign,
-}: Attributes) => {
-  const width = Math.min(BORDER_MAX, Math.max(0, borderWidth));
-  return {
-    className: [
-      borderAlign !== "inside" && `is-stroke-${borderAlign}`,
-      borderGradient && "has-border-gradient",
-    ]
-      .filter(Boolean)
-      .join(" "),
-    style: {
-      ...(width !== BORDER_DEFAULT && {
-        "--twilight-stroke-width": `${width}px`,
-      }),
-      ...(borderColor && { "--twilight-stroke-color": borderColor }),
-      ...(borderGradient && { "--twilight-border-gradient": borderGradient }),
-    },
-  };
-};
+// The editor's device preview: Mobile edits the look for phones; Desktop
+// and Tablet edit it for every size (tablets get no look of their own).
+type Device = "Desktop" | "Tablet" | "Mobile";
 
 type Media = { id: number; url: string; alt?: string };
 
@@ -149,18 +111,57 @@ const TEXT_SIZES = [
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 
+// Says which look the settings beside it edit, and how to edit the other.
+function DeviceNote({ device }: { device: Device }) {
+  const message =
+    device === "Mobile"
+      ? __(
+          "Editing phones (480px and narrower). Anything not set here follows the other sizes; offsets start at 0. Switch the preview to Desktop to edit those.",
+          "twilight-of-steel-core",
+        )
+      : device === "Tablet"
+        ? __(
+            "Tablets use the same settings as desktop. Switch the preview to Mobile to set some for phones.",
+            "twilight-of-steel-core",
+          )
+        : __(
+            "For every size. Switch the preview to Mobile to set some for phones.",
+            "twilight-of-steel-core",
+          );
+  return (
+    <Notice
+      status={device === "Mobile" ? "warning" : "info"}
+      isDismissible={false}
+    >
+      {message}
+    </Notice>
+  );
+}
+
 // block.json is read as plain JSON, so literal fields (category and so on)
 // are widened to string; the cast restores the block.json shape.
 registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
   edit: ({ attributes, setAttributes, isSelected, clientId }) => {
+    const { id, url, alt, aspectRatio, bubbles, outlines } = attributes;
+    // An empty object comes back from the server as an empty array.
+    const mobile: MobileLook = Array.isArray(attributes.mobile)
+      ? {}
+      : attributes.mobile;
+
+    // Which look the controls edit: phones' with the preview on Mobile.
+    const device = useSelect(
+      (select) =>
+        (
+          select("core/editor") as { getDeviceType?: () => Device } | undefined
+        )?.getDeviceType?.() ?? "Desktop",
+      [],
+    );
+    const isMobile = device === "Mobile";
+    const desktop = Object.fromEntries(
+      LOOK_KEYS.map((key) => [key, attributes[key]]),
+    ) as Look;
+    const look = isMobile ? mobileLook(desktop, mobile) : desktop;
     const {
-      id,
-      url,
-      alt,
-      aspectRatio,
-      focalPoint,
-      bubbles,
-      outlines,
       borderWidth,
       borderColor,
       borderGradient,
@@ -168,14 +169,61 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
       offsetX,
       offsetY,
       layer,
-    } = attributes;
-    const stroke = strokeProps(attributes);
+      focalPoint,
+    } = look;
+
+    // Changes the look being edited. For phones, a value left undefined goes
+    // back to following the rest. The colour control calls two handlers in a
+    // row, so phones' look is kept in a ref rather than read from props.
+    const mobileRef = useRef(mobile);
+    mobileRef.current = mobile;
+    const setLook = (changes: Partial<Look>) => {
+      if (!isMobile) {
+        setAttributes(changes);
+        return;
+      }
+      const next: MobileLook = { ...mobileRef.current };
+      for (const [key, value] of Object.entries(changes)) {
+        if (value === undefined) delete next[key as keyof Look];
+        else Object.assign(next, { [key]: value });
+      }
+      mobileRef.current = next;
+      setAttributes({ mobile: next });
+    };
+    // Whether a value differs from where it'd otherwise come from: the
+    // default for every size, or the rest for phones.
+    const isSet = (key: keyof Look) =>
+      isMobile
+        ? key in mobile
+        : JSON.stringify(attributes[key]) !== JSON.stringify(DEFAULT_LOOK[key]);
+    const reset = (key: keyof Look) =>
+      setLook({ [key]: isMobile ? undefined : DEFAULT_LOOK[key] });
+    const resetAll = (keys: (keyof Look)[]) => (attrs: Partial<Attributes>) =>
+      isMobile
+        ? {
+            ...attrs,
+            mobile: Object.fromEntries(
+              Object.entries(mobileRef.current).filter(
+                ([key]) => !keys.includes(key as keyof Look),
+              ),
+            ),
+          }
+        : {
+            ...attrs,
+            ...Object.fromEntries(keys.map((key) => [key, DEFAULT_LOOK[key]])),
+          };
+    // Labels say which look they're for.
+    const forDevice = (label: string) =>
+      isMobile
+        ? // translators: %s: a setting's name.
+          sprintf(__("%s · Phones", "twilight-of-steel-core"), label)
+        : label;
+
     const blockProps = useBlockProps({
-      className: stroke.className || undefined,
       style: {
         aspectRatio,
-        ...stroke.style,
-        ...overlapStyle(attributes),
+        ...lookVars(desktop, "d"),
+        ...lookVars(mobile, "m"),
       } as CSSProperties,
       // A selected block can be dragged by any part of it, which takes over
       // drags on the panel: comical-js's tail handles lose theirs to it. The
@@ -269,10 +317,11 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
         </BlockControls>
         <InspectorControls group="styles">
           <PanelBody title={__("Overlap", "twilight-of-steel-core")}>
+            <DeviceNote device={device} />
             <RangeControl
               __next40pxDefaultSize
               __nextHasNoMarginBottom
-              label={__("Offset X (%)", "twilight-of-steel-core")}
+              label={forDevice(__("Offset X (%)", "twilight-of-steel-core"))}
               help={__(
                 "Moves the panel from its place, by a share of its width. Negative is left.",
                 "twilight-of-steel-core",
@@ -282,15 +331,16 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
               max={OFFSET_MAX}
               step={1}
               allowReset
-              resetFallbackValue={0}
               onChange={(value?: number) =>
-                setAttributes({ offsetX: value ?? 0 })
+                value === undefined
+                  ? reset("offsetX")
+                  : setLook({ offsetX: value })
               }
             />
             <RangeControl
               __next40pxDefaultSize
               __nextHasNoMarginBottom
-              label={__("Offset Y (%)", "twilight-of-steel-core")}
+              label={forDevice(__("Offset Y (%)", "twilight-of-steel-core"))}
               help={__(
                 "By a share of its height. Negative is up.",
                 "twilight-of-steel-core",
@@ -300,17 +350,18 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
               max={OFFSET_MAX}
               step={1}
               allowReset
-              resetFallbackValue={0}
               onChange={(value?: number) =>
-                setAttributes({ offsetY: value ?? 0 })
+                value === undefined
+                  ? reset("offsetY")
+                  : setLook({ offsetY: value })
               }
             />
             <RangeControl
               __next40pxDefaultSize
               __nextHasNoMarginBottom
-              label={__("Layer", "twilight-of-steel-core")}
+              label={forDevice(__("Layer", "twilight-of-steel-core"))}
               help={__(
-                "Where panels overlap, higher layers are drawn on top. Offsets are dropped on phones, where panels stack.",
+                "Where panels overlap, higher layers are drawn on top.",
                 "twilight-of-steel-core",
               )}
               value={layer}
@@ -318,9 +369,8 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
               max={LAYER_MAX}
               step={1}
               allowReset
-              resetFallbackValue={0}
               onChange={(value?: number) =>
-                setAttributes({ layer: value ?? 0 })
+                value === undefined ? reset("layer") : setLook({ layer: value })
               }
             />
           </PanelBody>
@@ -328,25 +378,24 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
         <InspectorControls group="border">
           <ToolsPanelItem
             panelId={clientId}
-            label={__("Border width", "twilight-of-steel-core")}
+            label={forDevice(__("Border width", "twilight-of-steel-core"))}
             isShownByDefault
-            hasValue={() => borderWidth !== BORDER_DEFAULT}
-            onDeselect={() => setAttributes({ borderWidth: BORDER_DEFAULT })}
-            resetAllFilter={(attrs: Partial<Attributes>) => ({
-              ...attrs,
-              borderWidth: BORDER_DEFAULT,
-            })}
+            hasValue={() => isSet("borderWidth")}
+            onDeselect={() => reset("borderWidth")}
+            resetAllFilter={resetAll(["borderWidth"])}
           >
             <RangeControl
               __next40pxDefaultSize
               __nextHasNoMarginBottom
-              label={__("Border width (px)", "twilight-of-steel-core")}
+              label={forDevice(
+                __("Border width (px)", "twilight-of-steel-core"),
+              )}
               value={borderWidth}
               min={0}
               max={BORDER_MAX}
               step={1}
               onChange={(value?: number) =>
-                setAttributes({ borderWidth: value ?? BORDER_DEFAULT })
+                setLook({ borderWidth: value ?? BORDER_DEFAULT })
               }
             />
           </ToolsPanelItem>
@@ -355,7 +404,7 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
             panelId={clientId}
             settings={[
               {
-                label: __("Border colour", "twilight-of-steel-core"),
+                label: forDevice(__("Border colour", "twilight-of-steel-core")),
                 colorValue: borderColor,
                 gradientValue: borderGradient,
                 isShownByDefault: true,
@@ -363,41 +412,34 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                 // other itself (calling its handler with no value), so each
                 // handler sets only its own.
                 onColorChange: (value?: string) =>
-                  setAttributes({ borderColor: value || undefined }),
+                  setLook({ borderColor: value || undefined }),
                 onGradientChange: (value?: string) =>
-                  setAttributes({ borderGradient: value || undefined }),
-                resetAllFilter: (attrs: Partial<Attributes>) => ({
-                  ...attrs,
-                  borderColor: undefined,
-                  borderGradient: undefined,
-                }),
+                  setLook({ borderGradient: value || undefined }),
+                resetAllFilter: resetAll(["borderColor", "borderGradient"]),
               },
             ]}
             {...colorSettings}
           />
           <ToolsPanelItem
             panelId={clientId}
-            label={__("Border position", "twilight-of-steel-core")}
+            label={forDevice(__("Border position", "twilight-of-steel-core"))}
             isShownByDefault
-            hasValue={() => borderAlign !== "inside"}
-            onDeselect={() => setAttributes({ borderAlign: "inside" })}
-            resetAllFilter={(attrs: Partial<Attributes>) => ({
-              ...attrs,
-              borderAlign: "inside",
-            })}
+            hasValue={() => isSet("borderAlign")}
+            onDeselect={() => reset("borderAlign")}
+            resetAllFilter={resetAll(["borderAlign"])}
           >
             <ToggleGroupControl
               __next40pxDefaultSize
               __nextHasNoMarginBottom
               isBlock
-              label={__("Border position", "twilight-of-steel-core")}
+              label={forDevice(__("Border position", "twilight-of-steel-core"))}
               help={__(
                 "Where the border sits on the panel's edge. The panel keeps its size.",
                 "twilight-of-steel-core",
               )}
               value={borderAlign}
               onChange={(value) =>
-                setAttributes({ borderAlign: value as BorderAlign })
+                setLook({ borderAlign: value as BorderAlign })
               }
             >
               <ToggleGroupControlOption
@@ -441,18 +483,17 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                 </Button>
               </div>
             )}
+            <DeviceNote device={device} />
             <FocalPointPicker
               __nextHasNoMarginBottom
-              label={__("Focal point", "twilight-of-steel-core")}
+              label={forDevice(__("Focal point", "twilight-of-steel-core"))}
               help={__(
                 "Kept in view when the artwork is cropped.",
                 "twilight-of-steel-core",
               )}
               url={url}
               value={focalPoint}
-              onChange={(value: FocalPoint) =>
-                setAttributes({ focalPoint: value })
-              }
+              onChange={(value: FocalPoint) => setLook({ focalPoint: value })}
             />
             <TextareaControl
               __nextHasNoMarginBottom
@@ -510,13 +551,7 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
           )}
         </InspectorControls>
         <figure {...blockProps}>
-          <img
-            src={url}
-            alt={alt}
-            style={{
-              objectPosition: `${focalPoint.x * 100}% ${focalPoint.y * 100}%`,
-            }}
-          />
+          <img src={url} alt={alt} />
           <BubbleStage
             stageRef={stageRef}
             bubbles={bubbles}
