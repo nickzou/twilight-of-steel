@@ -86,6 +86,21 @@ if (in_array($align, ['center', 'outside'], true)) {
 }
 $wrapper['class'] = trim($wrapper['class']);
 
+// Overlap (style.css): the panel's offset from its place in the page grid,
+// in percent of its own size, and its layer. index.tsx does the same.
+$offset_x = min(50, max(-50, (float) ($attributes['offsetX'] ?? 0)));
+$offset_y = min(50, max(-50, (float) ($attributes['offsetY'] ?? 0)));
+$layer = min(10, max(0, (int) round((float) ($attributes['layer'] ?? 0))));
+if ($offset_x) {
+    $wrapper['style'] .= "; --twilight-offset-x: {$offset_x}%";
+}
+if ($offset_y) {
+    $wrapper['style'] .= "; --twilight-offset-y: {$offset_y}%";
+}
+if ($layer) {
+    $wrapper['style'] .= "; --twilight-layer: {$layer}";
+}
+
 echo twilight_view('blocks.panel', [
     'wrapper' => get_block_wrapper_attributes($wrapper),
     'image' => $image,

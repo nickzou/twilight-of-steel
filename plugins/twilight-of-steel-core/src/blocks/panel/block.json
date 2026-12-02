@@ -49,6 +49,18 @@
     "borderGradient": {
       "type": "string"
     },
+    "offsetX": {
+      "type": "number",
+      "default": 0
+    },
+    "offsetY": {
+      "type": "number",
+      "default": 0
+    },
+    "layer": {
+      "type": "number",
+      "default": 0
+    },
     "borderAlign": {
       "type": "string",
       "enum": ["inside", "center", "outside"],

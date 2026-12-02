@@ -55,6 +55,9 @@ type Attributes = {
   borderColor?: string;
   borderGradient?: string;
   borderAlign: BorderAlign;
+  offsetX: number;
+  offsetY: number;
+  layer: number;
 };
 
 type BorderAlign = "inside" | "center" | "outside";
@@ -62,6 +65,25 @@ type BorderAlign = "inside" | "center" | "outside";
 // The border's width in px, up to BORDER_MAX (render.php clamps it too).
 const BORDER_MAX = 10;
 const BORDER_DEFAULT = 3;
+
+// Overlap: a panel's offset from its place in the page grid, in percent of
+// its own width and height (so it scales with the panel), and its layer,
+// higher drawing over lower. render.php clamps both too.
+const OFFSET_MAX = 50;
+const LAYER_MAX = 10;
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+const overlapStyle = ({ offsetX, offsetY, layer }: Attributes) => ({
+  ...(offsetX && {
+    "--twilight-offset-x": `${clamp(offsetX, -OFFSET_MAX, OFFSET_MAX)}%`,
+  }),
+  ...(offsetY && {
+    "--twilight-offset-y": `${clamp(offsetY, -OFFSET_MAX, OFFSET_MAX)}%`,
+  }),
+  ...(layer && { "--twilight-layer": clamp(Math.round(layer), 0, LAYER_MAX) }),
+});
 
 // The panel's stroke (style.css). It's drawn over the panel rather than as
 // a CSS border, so it can sit inside, across or outside the panel's edge;
@@ -143,11 +165,18 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
       borderColor,
       borderGradient,
       borderAlign,
+      offsetX,
+      offsetY,
+      layer,
     } = attributes;
     const stroke = strokeProps(attributes);
     const blockProps = useBlockProps({
       className: stroke.className || undefined,
-      style: { aspectRatio, ...stroke.style } as CSSProperties,
+      style: {
+        aspectRatio,
+        ...stroke.style,
+        ...overlapStyle(attributes),
+      } as CSSProperties,
     });
     // The theme's colours and gradients, as the colour controls offer them.
     const colorSettings = useMultipleOriginColorsAndGradients();
@@ -233,6 +262,64 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
             }}
           />
         </BlockControls>
+        <InspectorControls group="styles">
+          <PanelBody title={__("Overlap", "twilight-of-steel-core")}>
+            <RangeControl
+              __next40pxDefaultSize
+              __nextHasNoMarginBottom
+              label={__("Offset X (%)", "twilight-of-steel-core")}
+              help={__(
+                "Moves the panel from its place, by a share of its width. Negative is left.",
+                "twilight-of-steel-core",
+              )}
+              value={offsetX}
+              min={-OFFSET_MAX}
+              max={OFFSET_MAX}
+              step={1}
+              allowReset
+              resetFallbackValue={0}
+              onChange={(value?: number) =>
+                setAttributes({ offsetX: value ?? 0 })
+              }
+            />
+            <RangeControl
+              __next40pxDefaultSize
+              __nextHasNoMarginBottom
+              label={__("Offset Y (%)", "twilight-of-steel-core")}
+              help={__(
+                "By a share of its height. Negative is up.",
+                "twilight-of-steel-core",
+              )}
+              value={offsetY}
+              min={-OFFSET_MAX}
+              max={OFFSET_MAX}
+              step={1}
+              allowReset
+              resetFallbackValue={0}
+              onChange={(value?: number) =>
+                setAttributes({ offsetY: value ?? 0 })
+              }
+            />
+            <RangeControl
+              __next40pxDefaultSize
+              __nextHasNoMarginBottom
+              label={__("Layer", "twilight-of-steel-core")}
+              help={__(
+                "Where panels overlap, higher layers are drawn on top. Offsets are dropped on phones, where panels stack.",
+                "twilight-of-steel-core",
+              )}
+              value={layer}
+              min={0}
+              max={LAYER_MAX}
+              step={1}
+              allowReset
+              resetFallbackValue={0}
+              onChange={(value?: number) =>
+                setAttributes({ layer: value ?? 0 })
+              }
+            />
+          </PanelBody>
+        </InspectorControls>
         <InspectorControls group="border">
           <ToolsPanelItem
             panelId={clientId}

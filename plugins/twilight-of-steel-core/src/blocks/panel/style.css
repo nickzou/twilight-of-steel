@@ -7,6 +7,20 @@
   background: #e8e4dc;
 }
 
+/* Overlap: a panel can be moved off its place in the page grid, by a share
+   of its own size, and layered over its neighbours (render.php,
+   index.tsx). Offsets only apply above the phone breakpoint (WordPress's
+   @mobile, 480px): on phones panels stack, and would be pushed off-screen. */
+.wp-block-twilight-panel {
+  z-index: var(--twilight-layer, auto);
+}
+
+@media (width > 480px) {
+  .wp-block-twilight-panel {
+    translate: var(--twilight-offset-x, 0) var(--twilight-offset-y, 0);
+  }
+}
+
 /* The stroke, drawn over the artwork (under the bubbles) like an
    illustration program's: it sits inside the panel's edge, across it or
    outside it, and the panel keeps its size either way. Its width, colour
