@@ -28,6 +28,7 @@ import {
 import { useDispatch, useSelect } from "@wordpress/data";
 import { useRef, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
+import type { CSSProperties } from "react";
 import metadata from "./block.json";
 import {
   BubbleStage,
@@ -102,13 +103,16 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
       outlines,
       borderGradient,
     } = attributes;
-    // A gradient border is a border-image over the border's width; it takes
-    // the place of the border colour. render.php does the same on the site.
+    // A gradient border is a border-image over the border's width, in place
+    // of the border colour (style.css); render.php does the same on the site.
     const blockProps = useBlockProps({
+      className: borderGradient ? "has-border-gradient" : undefined,
       style: {
         aspectRatio,
-        borderImage: borderGradient ? `${borderGradient} 1` : undefined,
-      },
+        ...(borderGradient && {
+          "--twilight-border-gradient": borderGradient,
+        }),
+      } as CSSProperties,
     });
     // The theme's gradients, or the editor's defaults when it has none.
     const [gradients] = useSettings("color.gradients") as [

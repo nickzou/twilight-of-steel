@@ -52,16 +52,19 @@ foreach ($attributes['bubbles'] ?? [] as $bubble) {
 }
 
 // A gradient border is drawn as a border-image over the border's width (set
-// by the border block support), in place of its colour. Only a plain CSS
-// gradient is let through: it ends up in a style attribute.
-$style = "aspect-ratio: {$aspect}";
+// by the border block support), in place of its colour (style.css). It's
+// passed as a custom property: the wrapper's styles go through
+// safecss_filter_attr(), which drops border-image but keeps custom
+// properties. Only a plain CSS gradient is let through.
+$wrapper = ['style' => "aspect-ratio: {$aspect}"];
 $gradient = trim($attributes['borderGradient'] ?? '');
 if (preg_match('/^(repeating-)?(linear|radial|conic)-gradient\([\w\s#%.,()+\-]*\)$/i', $gradient)) {
-    $style .= "; border-image: {$gradient} 1";
+    $wrapper['style'] .= "; --twilight-border-gradient: {$gradient}";
+    $wrapper['class'] = 'has-border-gradient';
 }
 
 echo twilight_view('blocks.panel', [
-    'wrapper' => get_block_wrapper_attributes(['style' => $style]),
+    'wrapper' => get_block_wrapper_attributes($wrapper),
     'image' => $image,
     'bubbles' => $bubbles,
     'outlines' => $bubbles ? twilight_sanitize_bubble_outlines($attributes['outlines'] ?? '') : '',

@@ -11,6 +11,12 @@
   background: #e8e4dc;
 }
 
+/* A gradient border, set per panel: --twilight-border-gradient comes from
+   the block's borderGradient attribute (render.php, index.tsx). */
+.wp-block-twilight-panel.has-border-gradient {
+  border-image: var(--twilight-border-gradient) 1;
+}
+
 .wp-block-twilight-panel img {
   display: block;
   width: 100%;
