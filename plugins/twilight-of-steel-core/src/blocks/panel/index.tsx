@@ -22,6 +22,8 @@ import {
   RangeControl,
   SelectControl,
   TextareaControl,
+  __experimentalToggleGroupControl as ToggleGroupControl,
+  __experimentalToggleGroupControlOption as ToggleGroupControlOption,
   ToolbarButton,
   __experimentalToolsPanelItem as ToolsPanelItem,
 } from "@wordpress/components";
@@ -50,6 +52,38 @@ type Attributes = {
   bubbles: PanelBubble[];
   outlines: string;
   borderGradient?: string;
+  borderAlign: BorderAlign;
+  style?: { border?: Border & { top?: Border } };
+};
+
+type BorderAlign = "inside" | "center" | "outside";
+
+type Border = { width?: string; color?: string };
+
+// The border block support's settings, as the panel's stroke (style.css).
+// It's drawn over the panel rather than as a CSS border, so it can sit
+// inside, across or outside the panel's edge (render.php does the same on
+// the site). Sides set separately: the top one stands for all.
+const strokeProps = ({ style, borderGradient, borderAlign }: Attributes) => {
+  const border = style?.border;
+  const width = border?.width ?? border?.top?.width;
+  const color = (border?.color ?? border?.top?.color)?.replace(
+    /^var:preset\|color\|(.+)$/,
+    "var(--wp--preset--color--$1)",
+  );
+  return {
+    className: [
+      borderAlign !== "inside" && `is-stroke-${borderAlign}`,
+      borderGradient && "has-border-gradient",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    style: {
+      ...(width && { "--twilight-stroke-width": width }),
+      ...(color && { "--twilight-stroke-color": color }),
+      ...(borderGradient && { "--twilight-border-gradient": borderGradient }),
+    },
+  };
 };
 
 type Media = { id: number; url: string; alt?: string };
@@ -102,17 +136,12 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
       bubbles,
       outlines,
       borderGradient,
+      borderAlign,
     } = attributes;
-    // A gradient border is a border-image over the border's width, in place
-    // of the border colour (style.css); render.php does the same on the site.
+    const stroke = strokeProps(attributes);
     const blockProps = useBlockProps({
-      className: borderGradient ? "has-border-gradient" : undefined,
-      style: {
-        aspectRatio,
-        ...(borderGradient && {
-          "--twilight-border-gradient": borderGradient,
-        }),
-      } as CSSProperties,
+      className: stroke.className || undefined,
+      style: { aspectRatio, ...stroke.style } as CSSProperties,
     });
     // The theme's gradients, or the editor's defaults when it has none.
     const [gradients] = useSettings("color.gradients") as [
@@ -201,6 +230,45 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
           />
         </BlockControls>
         <InspectorControls group="border">
+          <ToolsPanelItem
+            panelId={clientId}
+            label={__("Position", "twilight-of-steel-core")}
+            isShownByDefault
+            hasValue={() => borderAlign !== "inside"}
+            onDeselect={() => setAttributes({ borderAlign: "inside" })}
+            resetAllFilter={(attrs: Partial<Attributes>) => ({
+              ...attrs,
+              borderAlign: "inside",
+            })}
+          >
+            <ToggleGroupControl
+              __next40pxDefaultSize
+              __nextHasNoMarginBottom
+              isBlock
+              label={__("Position", "twilight-of-steel-core")}
+              help={__(
+                "Where the border sits on the panel's edge. The panel keeps its size.",
+                "twilight-of-steel-core",
+              )}
+              value={borderAlign}
+              onChange={(value) =>
+                setAttributes({ borderAlign: value as BorderAlign })
+              }
+            >
+              <ToggleGroupControlOption
+                value="inside"
+                label={__("Inside", "twilight-of-steel-core")}
+              />
+              <ToggleGroupControlOption
+                value="center"
+                label={__("Centre", "twilight-of-steel-core")}
+              />
+              <ToggleGroupControlOption
+                value="outside"
+                label={__("Outside", "twilight-of-steel-core")}
+              />
+            </ToggleGroupControl>
+          </ToolsPanelItem>
           <ToolsPanelItem
             panelId={clientId}
             label={__("Gradient", "twilight-of-steel-core")}

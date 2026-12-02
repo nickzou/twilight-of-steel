@@ -42,6 +42,11 @@
     "borderGradient": {
       "type": "string"
     },
+    "borderAlign": {
+      "type": "string",
+      "enum": ["inside", "center", "outside"],
+      "default": "inside"
+    },
     "style": {
       "type": "object",
       "default": {
@@ -61,6 +66,7 @@
     "__experimentalBorder": {
       "color": true,
       "width": true,
+      "__experimentalSkipSerialization": true,
       "__experimentalDefaultControls": {
         "color": true,
         "width": true

@@ -51,17 +51,38 @@ foreach ($attributes['bubbles'] ?? [] as $bubble) {
     ];
 }
 
-// A gradient border is drawn as a border-image over the border's width (set
-// by the border block support), in place of its colour (style.css). It's
-// passed as a custom property: the wrapper's styles go through
-// safecss_filter_attr(), which drops border-image but keeps custom
-// properties. Only a plain CSS gradient is let through.
-$wrapper = ['style' => "aspect-ratio: {$aspect}"];
-$gradient = trim($attributes['borderGradient'] ?? '');
-if (preg_match('/^(repeating-)?(linear|radial|conic)-gradient\([\w\s#%.,()+\-]*\)$/i', $gradient)) {
-    $wrapper['style'] .= "; --twilight-border-gradient: {$gradient}";
-    $wrapper['class'] = 'has-border-gradient';
+// The panel's stroke (style.css): the border block support's width and
+// colour, its position on the panel's edge, and optionally a gradient in
+// place of the colour. The support's own output is skipped (block.json): the
+// stroke is drawn over the panel rather than as a CSS border, so it can sit
+// inside, across or outside the edge. index.tsx does the same in the editor.
+// Everything goes in as custom properties: the wrapper's styles go through
+// safecss_filter_attr(), which keeps those but drops border-image. Sides set
+// separately: the top one stands for all.
+$border = $attributes['style']['border'] ?? [];
+$stroke = [
+    'width' => (string) ($border['width'] ?? $border['top']['width'] ?? ''),
+    'color' => (string) ($border['color'] ?? $border['top']['color'] ?? ''),
+    'gradient' => trim($attributes['borderGradient'] ?? ''),
+];
+$stroke['color'] = preg_replace('/^var:preset\|color\|([\w-]+)$/', 'var(--wp--preset--color--$1)', $stroke['color']);
+
+$wrapper = ['style' => "aspect-ratio: {$aspect}", 'class' => ''];
+if (preg_match('/^\d*\.?\d+(px|em|rem|%|vw|vh|cqw)?$/', $stroke['width'])) {
+    $wrapper['style'] .= "; --twilight-stroke-width: {$stroke['width']}";
 }
+if (preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|(rgba?|hsla?)\([\d\s.,%\/]+\)|var\(--wp--preset--color--[\w-]+\))$/i', $stroke['color'])) {
+    $wrapper['style'] .= "; --twilight-stroke-color: {$stroke['color']}";
+}
+if (preg_match('/^(repeating-)?(linear|radial|conic)-gradient\([\w\s#%.,()+\-]*\)$/i', $stroke['gradient'])) {
+    $wrapper['style'] .= "; --twilight-border-gradient: {$stroke['gradient']}";
+    $wrapper['class'] .= ' has-border-gradient';
+}
+$align = $attributes['borderAlign'] ?? 'inside';
+if (in_array($align, ['center', 'outside'], true)) {
+    $wrapper['class'] .= " is-stroke-{$align}";
+}
+$wrapper['class'] = trim($wrapper['class']);
 
 echo twilight_view('blocks.panel', [
     'wrapper' => get_block_wrapper_attributes($wrapper),

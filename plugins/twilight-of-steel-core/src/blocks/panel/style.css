@@ -1,19 +1,37 @@
-/* A panel keeps its shape at every size: bubbles (to come) are positioned
-   within it, so it can be resized and moved, but never reshaped. The
-   artwork is cropped to that shape around its focal point.
-   The border is the default; its width and colour can be set per panel
-   (border block support), which overrides it with inline styles. */
+/* A panel keeps its shape at every size: bubbles are positioned within it,
+   so it can be resized and moved, but never reshaped. The artwork is
+   cropped to that shape around its focal point. */
 .wp-block-twilight-panel {
   position: relative;
   margin: 0;
-  overflow: hidden;
-  border: 3px solid #111;
   background: #e8e4dc;
 }
 
-/* A gradient border, set per panel: --twilight-border-gradient comes from
-   the block's borderGradient attribute (render.php, index.tsx). */
-.wp-block-twilight-panel.has-border-gradient {
+/* The stroke, drawn over the artwork (under the bubbles) like an
+   illustration program's: it sits inside the panel's edge, across it or
+   outside it, and the panel keeps its size either way. Its width, colour
+   and gradient are set per panel (render.php, index.tsx). The panel itself
+   doesn't clip, so a stroke can reach past its edge; its layers do. */
+.wp-block-twilight-panel::before {
+  --twilight-stroke-offset: 0px;
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--twilight-stroke-offset));
+  box-sizing: border-box;
+  border: var(--twilight-stroke-width, 3px) solid
+    var(--twilight-stroke-color, #111);
+  pointer-events: none;
+}
+
+.wp-block-twilight-panel.is-stroke-center::before {
+  --twilight-stroke-offset: calc(var(--twilight-stroke-width, 3px) / 2);
+}
+
+.wp-block-twilight-panel.is-stroke-outside::before {
+  --twilight-stroke-offset: var(--twilight-stroke-width, 3px);
+}
+
+.wp-block-twilight-panel.has-border-gradient::before {
   border-image: var(--twilight-border-gradient) 1;
 }
 
@@ -30,12 +48,8 @@
  * site, positions are percentages and the font size is in container units
  * (render.php); in the editor, a fixed-size stage is scaled (bubbles.tsx).
  * Padding is in em for the same reason.
- *
- * content-box: the panel's shape applies to the area inside the border,
- * which is the area the bubbles are laid out in.
  */
 .wp-block-twilight-panel {
-  box-sizing: content-box;
   container-type: inline-size;
 }
 
@@ -43,6 +57,7 @@
 .twilight-bubbles__outlines {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
 .twilight-bubbles__outlines {
