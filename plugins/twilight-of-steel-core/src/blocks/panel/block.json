@@ -39,6 +39,9 @@
       "type": "string",
       "default": ""
     },
+    "borderGradient": {
+      "type": "string"
+    },
     "style": {
       "type": "object",
       "default": {

@@ -11,16 +11,19 @@ import {
   MediaPlaceholder,
   MediaReplaceFlow,
   useBlockProps,
+  useSettings,
 } from "@wordpress/block-editor";
 import { type BlockConfiguration, registerBlockType } from "@wordpress/blocks";
 import {
   Button,
   FocalPointPicker,
+  GradientPicker,
   PanelBody,
   RangeControl,
   SelectControl,
   TextareaControl,
   ToolbarButton,
+  __experimentalToolsPanelItem as ToolsPanelItem,
 } from "@wordpress/components";
 import { useDispatch, useSelect } from "@wordpress/data";
 import { useRef, useState } from "@wordpress/element";
@@ -45,6 +48,7 @@ type Attributes = {
   focalPoint: FocalPoint;
   bubbles: PanelBubble[];
   outlines: string;
+  borderGradient?: string;
 };
 
 type Media = { id: number; url: string; alt?: string };
@@ -87,10 +91,29 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 // block.json is read as plain JSON, so literal fields (category and so on)
 // are widened to string; the cast restores the block.json shape.
 registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
-  edit: ({ attributes, setAttributes, isSelected }) => {
-    const { id, url, alt, aspectRatio, focalPoint, bubbles, outlines } =
-      attributes;
-    const blockProps = useBlockProps({ style: { aspectRatio } });
+  edit: ({ attributes, setAttributes, isSelected, clientId }) => {
+    const {
+      id,
+      url,
+      alt,
+      aspectRatio,
+      focalPoint,
+      bubbles,
+      outlines,
+      borderGradient,
+    } = attributes;
+    // A gradient border is a border-image over the border's width; it takes
+    // the place of the border colour. render.php does the same on the site.
+    const blockProps = useBlockProps({
+      style: {
+        aspectRatio,
+        borderImage: borderGradient ? `${borderGradient} 1` : undefined,
+      },
+    });
+    // The theme's gradients, or the editor's defaults when it has none.
+    const [gradients] = useSettings("color.gradients") as [
+      { name: string; slug: string; gradient: string }[] | undefined,
+    ];
     const stageRef = useRef<HTMLDivElement>(null);
     // The outlines are re-exported after each bubble change; fold that into
     // the change's undo step, so one undo reverts both.
@@ -173,6 +196,33 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
             }}
           />
         </BlockControls>
+        <InspectorControls group="border">
+          <ToolsPanelItem
+            panelId={clientId}
+            label={__("Gradient", "twilight-of-steel-core")}
+            hasValue={() => !!borderGradient}
+            onDeselect={() => setAttributes({ borderGradient: undefined })}
+            resetAllFilter={(attrs: Partial<Attributes>) => ({
+              ...attrs,
+              borderGradient: undefined,
+            })}
+          >
+            <GradientPicker
+              __experimentalIsRenderedInSidebar
+              gradients={gradients ?? []}
+              value={borderGradient ?? null}
+              onChange={(value?: string) =>
+                setAttributes({ borderGradient: value || undefined })
+              }
+            />
+            <p className="components-base-control__help">
+              {__(
+                "Replaces the border colour. The border needs a width to show.",
+                "twilight-of-steel-core",
+              )}
+            </p>
+          </ToolsPanelItem>
+        </InspectorControls>
         <InspectorControls>
           <PanelBody title={__("Panel", "twilight-of-steel-core")}>
             <SelectControl
