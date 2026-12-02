@@ -177,6 +177,11 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
         ...stroke.style,
         ...overlapStyle(attributes),
       } as CSSProperties,
+      // A selected block can be dragged by any part of it, which takes over
+      // drags on the panel: comical-js's tail handles lose theirs to it. The
+      // panel's bubbles are edited while it's selected, so it's moved with
+      // the toolbar's drag handle instead.
+      ...(isSelected && { draggable: false }),
     });
     // The theme's colours and gradients, as the colour controls offer them.
     const colorSettings = useMultipleOriginColorsAndGradients();
