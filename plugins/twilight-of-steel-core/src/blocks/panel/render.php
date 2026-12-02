@@ -51,31 +51,33 @@ foreach ($attributes['bubbles'] ?? [] as $bubble) {
     ];
 }
 
-// The panel's stroke (style.css): the border block support's width and
-// colour, its position on the panel's edge, and optionally a gradient in
-// place of the colour. The support's own output is skipped (block.json): the
-// stroke is drawn over the panel rather than as a CSS border, so it can sit
-// inside, across or outside the edge. index.tsx does the same in the editor.
-// Everything goes in as custom properties: the wrapper's styles go through
-// safecss_filter_attr(), which keeps those but drops border-image. Sides set
-// separately: the top one stands for all.
-$border = $attributes['style']['border'] ?? [];
-$stroke = [
-    'width' => (string) ($border['width'] ?? $border['top']['width'] ?? ''),
-    'color' => (string) ($border['color'] ?? $border['top']['color'] ?? ''),
-    'gradient' => trim($attributes['borderGradient'] ?? ''),
-];
-$stroke['color'] = preg_replace('/^var:preset\|color\|([\w-]+)$/', 'var(--wp--preset--color--$1)', $stroke['color']);
-
+// The panel's stroke (style.css): its width (0 to 10px), its colour or a
+// gradient in its place, and its position on the panel's edge. It's drawn
+// over the panel rather than as a CSS border, so it can sit inside, across
+// or outside the edge; index.tsx does the same in the editor. Everything
+// goes in as custom properties: the wrapper's styles go through
+// safecss_filter_attr(), which keeps those but drops border-image.
 $wrapper = ['style' => "aspect-ratio: {$aspect}", 'class' => ''];
-if (preg_match('/^\d*\.?\d+(px|em|rem|%|vw|vh|cqw)?$/', $stroke['width'])) {
-    $wrapper['style'] .= "; --twilight-stroke-width: {$stroke['width']}";
+$width = min(10, max(0, (float) ($attributes['borderWidth'] ?? 3)));
+if ($width !== 3.0) {
+    $wrapper['style'] .= "; --twilight-stroke-width: {$width}px";
 }
-if (preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|(rgba?|hsla?)\([\d\s.,%\/]+\)|var\(--wp--preset--color--[\w-]+\))$/i', $stroke['color'])) {
-    $wrapper['style'] .= "; --twilight-stroke-color: {$stroke['color']}";
+// The colour picker saves hex (#rrggbbaa with alpha). safecss_filter_attr()
+// drops rgb() and the like, so any that turn up are converted to hex.
+$color = trim($attributes['borderColor'] ?? '');
+if (preg_match('/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,\/]+([\d.]+)(%?))?\s*\)$/i', $color, $rgb)) {
+    $alpha = isset($rgb[4]) && $rgb[4] !== '' ? (float) $rgb[4] / ($rgb[5] ? 100 : 1) : 1;
+    $color = vsprintf('#%02x%02x%02x%02x', [
+        ...array_map(fn ($channel) => min(255, (int) $channel), array_slice($rgb, 1, 3)),
+        (int) round(min(1, $alpha) * 255),
+    ]);
 }
-if (preg_match('/^(repeating-)?(linear|radial|conic)-gradient\([\w\s#%.,()+\-]*\)$/i', $stroke['gradient'])) {
-    $wrapper['style'] .= "; --twilight-border-gradient: {$stroke['gradient']}";
+if (preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|var\(--wp--preset--color--[\w-]+\))$/i', $color)) {
+    $wrapper['style'] .= "; --twilight-stroke-color: {$color}";
+}
+$gradient = trim($attributes['borderGradient'] ?? '');
+if (preg_match('/^(repeating-)?(linear|radial|conic)-gradient\([\w\s#%.,()+\-]*\)$/i', $gradient)) {
+    $wrapper['style'] .= "; --twilight-border-gradient: {$gradient}";
     $wrapper['class'] .= ' has-border-gradient';
 }
 $align = $attributes['borderAlign'] ?? 'inside';

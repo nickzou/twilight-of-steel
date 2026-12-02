@@ -39,6 +39,13 @@
       "type": "string",
       "default": ""
     },
+    "borderWidth": {
+      "type": "number",
+      "default": 3
+    },
+    "borderColor": {
+      "type": "string"
+    },
     "borderGradient": {
       "type": "string"
     },
@@ -62,16 +69,7 @@
   "supports": {
     "html": false,
     "reusable": false,
-    "dimensions": {},
-    "__experimentalBorder": {
-      "color": true,
-      "width": true,
-      "__experimentalSkipSerialization": true,
-      "__experimentalDefaultControls": {
-        "color": true,
-        "width": true
-      }
-    }
+    "dimensions": {}
   },
   "editorScript": "file:./index.js",
   "style": ["file:./style-index.css", "twilight-bubble-font"],

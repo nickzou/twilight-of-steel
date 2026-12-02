@@ -7,17 +7,17 @@
 import {
   BlockControls,
   store as blockEditorStore,
+  __experimentalColorGradientSettingsDropdown as ColorGradientSettingsDropdown,
   InspectorControls,
   MediaPlaceholder,
   MediaReplaceFlow,
   useBlockProps,
-  useSettings,
+  __experimentalUseMultipleOriginColorsAndGradients as useMultipleOriginColorsAndGradients,
 } from "@wordpress/block-editor";
 import { type BlockConfiguration, registerBlockType } from "@wordpress/blocks";
 import {
   Button,
   FocalPointPicker,
-  GradientPicker,
   PanelBody,
   RangeControl,
   SelectControl,
@@ -51,26 +51,28 @@ type Attributes = {
   focalPoint: FocalPoint;
   bubbles: PanelBubble[];
   outlines: string;
+  borderWidth: number;
+  borderColor?: string;
   borderGradient?: string;
   borderAlign: BorderAlign;
-  style?: { border?: Border & { top?: Border } };
 };
 
 type BorderAlign = "inside" | "center" | "outside";
 
-type Border = { width?: string; color?: string };
+// The border's width in px, up to BORDER_MAX (render.php clamps it too).
+const BORDER_MAX = 10;
+const BORDER_DEFAULT = 3;
 
-// The border block support's settings, as the panel's stroke (style.css).
-// It's drawn over the panel rather than as a CSS border, so it can sit
-// inside, across or outside the panel's edge (render.php does the same on
-// the site). Sides set separately: the top one stands for all.
-const strokeProps = ({ style, borderGradient, borderAlign }: Attributes) => {
-  const border = style?.border;
-  const width = border?.width ?? border?.top?.width;
-  const color = (border?.color ?? border?.top?.color)?.replace(
-    /^var:preset\|color\|(.+)$/,
-    "var(--wp--preset--color--$1)",
-  );
+// The panel's stroke (style.css). It's drawn over the panel rather than as
+// a CSS border, so it can sit inside, across or outside the panel's edge;
+// render.php does the same on the site. A gradient takes the colour's place.
+const strokeProps = ({
+  borderWidth,
+  borderColor,
+  borderGradient,
+  borderAlign,
+}: Attributes) => {
+  const width = Math.min(BORDER_MAX, Math.max(0, borderWidth));
   return {
     className: [
       borderAlign !== "inside" && `is-stroke-${borderAlign}`,
@@ -79,8 +81,10 @@ const strokeProps = ({ style, borderGradient, borderAlign }: Attributes) => {
       .filter(Boolean)
       .join(" "),
     style: {
-      ...(width && { "--twilight-stroke-width": width }),
-      ...(color && { "--twilight-stroke-color": color }),
+      ...(width !== BORDER_DEFAULT && {
+        "--twilight-stroke-width": `${width}px`,
+      }),
+      ...(borderColor && { "--twilight-stroke-color": borderColor }),
       ...(borderGradient && { "--twilight-border-gradient": borderGradient }),
     },
   };
@@ -135,6 +139,8 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
       focalPoint,
       bubbles,
       outlines,
+      borderWidth,
+      borderColor,
       borderGradient,
       borderAlign,
     } = attributes;
@@ -143,10 +149,8 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
       className: stroke.className || undefined,
       style: { aspectRatio, ...stroke.style } as CSSProperties,
     });
-    // The theme's gradients, or the editor's defaults when it has none.
-    const [gradients] = useSettings("color.gradients") as [
-      { name: string; slug: string; gradient: string }[] | undefined,
-    ];
+    // The theme's colours and gradients, as the colour controls offer them.
+    const colorSettings = useMultipleOriginColorsAndGradients();
     const stageRef = useRef<HTMLDivElement>(null);
     // The outlines are re-exported after each bubble change; fold that into
     // the change's undo step, so one undo reverts both.
@@ -232,7 +236,60 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
         <InspectorControls group="border">
           <ToolsPanelItem
             panelId={clientId}
-            label={__("Position", "twilight-of-steel-core")}
+            label={__("Border width", "twilight-of-steel-core")}
+            isShownByDefault
+            hasValue={() => borderWidth !== BORDER_DEFAULT}
+            onDeselect={() => setAttributes({ borderWidth: BORDER_DEFAULT })}
+            resetAllFilter={(attrs: Partial<Attributes>) => ({
+              ...attrs,
+              borderWidth: BORDER_DEFAULT,
+            })}
+          >
+            <RangeControl
+              __next40pxDefaultSize
+              __nextHasNoMarginBottom
+              label={__("Border width (px)", "twilight-of-steel-core")}
+              value={borderWidth}
+              min={0}
+              max={BORDER_MAX}
+              step={1}
+              onChange={(value?: number) =>
+                setAttributes({ borderWidth: value ?? BORDER_DEFAULT })
+              }
+            />
+          </ToolsPanelItem>
+          <ColorGradientSettingsDropdown
+            __experimentalIsRenderedInSidebar
+            panelId={clientId}
+            settings={[
+              {
+                label: __("Border colour", "twilight-of-steel-core"),
+                colorValue: borderColor,
+                gradientValue: borderGradient,
+                isShownByDefault: true,
+                // One or the other: a gradient takes the colour's place.
+                onColorChange: (value?: string) =>
+                  setAttributes({
+                    borderColor: value || undefined,
+                    borderGradient: undefined,
+                  }),
+                onGradientChange: (value?: string) =>
+                  setAttributes({
+                    borderGradient: value || undefined,
+                    borderColor: undefined,
+                  }),
+                resetAllFilter: (attrs: Partial<Attributes>) => ({
+                  ...attrs,
+                  borderColor: undefined,
+                  borderGradient: undefined,
+                }),
+              },
+            ]}
+            {...colorSettings}
+          />
+          <ToolsPanelItem
+            panelId={clientId}
+            label={__("Border position", "twilight-of-steel-core")}
             isShownByDefault
             hasValue={() => borderAlign !== "inside"}
             onDeselect={() => setAttributes({ borderAlign: "inside" })}
@@ -245,7 +302,7 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
               __next40pxDefaultSize
               __nextHasNoMarginBottom
               isBlock
-              label={__("Position", "twilight-of-steel-core")}
+              label={__("Border position", "twilight-of-steel-core")}
               help={__(
                 "Where the border sits on the panel's edge. The panel keeps its size.",
                 "twilight-of-steel-core",
@@ -268,31 +325,6 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                 label={__("Outside", "twilight-of-steel-core")}
               />
             </ToggleGroupControl>
-          </ToolsPanelItem>
-          <ToolsPanelItem
-            panelId={clientId}
-            label={__("Gradient", "twilight-of-steel-core")}
-            hasValue={() => !!borderGradient}
-            onDeselect={() => setAttributes({ borderGradient: undefined })}
-            resetAllFilter={(attrs: Partial<Attributes>) => ({
-              ...attrs,
-              borderGradient: undefined,
-            })}
-          >
-            <GradientPicker
-              __experimentalIsRenderedInSidebar
-              gradients={gradients ?? []}
-              value={borderGradient ?? null}
-              onChange={(value?: string) =>
-                setAttributes({ borderGradient: value || undefined })
-              }
-            />
-            <p className="components-base-control__help">
-              {__(
-                "Replaces the border colour. The border needs a width to show.",
-                "twilight-of-steel-core",
-              )}
-            </p>
           </ToolsPanelItem>
         </InspectorControls>
         <InspectorControls>
