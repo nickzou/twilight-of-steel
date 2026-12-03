@@ -1,8 +1,9 @@
 // Star map: a sector of space, its star systems and the factions that hold
 // them. Territory and borders are worked out from where the systems are
 // (geometry.ts), so moving a system or changing who holds it redraws the
-// borders. Drag systems on the map to move them; pick one to rename it or
-// change its faction in the sidebar.
+// borders. Drag systems on the map to move them; pick one to rename it,
+// change its faction, or set how far it reaches and how hard it pushes its
+// borders in the sidebar. Claim points shape borders without being shown.
 
 import { InspectorControls, useBlockProps } from "@wordpress/block-editor";
 import { type BlockConfiguration, registerBlockType } from "@wordpress/blocks";
@@ -23,7 +24,14 @@ import { useEffect, useRef, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import metadata from "./block.json";
 import { drawMap, type MapView } from "./draw";
-import type { Faction, Sector, StarSystem } from "./geometry";
+import {
+  type Faction,
+  INFLUENCE_MAX,
+  REACH_MAX,
+  REACH_MIN,
+  type Sector,
+  type StarSystem,
+} from "./geometry";
 import { SAMPLE_SECTOR } from "./sample";
 import "./style.css";
 
@@ -156,15 +164,30 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
     return (
       <>
         <InspectorControls>
-          <PanelBody title={__("System", "twilight-of-steel-core")}>
+          <PanelBody
+            title={
+              system?.hidden
+                ? __("Claim point", "twilight-of-steel-core")
+                : __("System", "twilight-of-steel-core")
+            }
+          >
             {system ? (
               <>
-                <TextControl
-                  __next40pxDefaultSize
-                  label={__("Name", "twilight-of-steel-core")}
-                  value={system.name}
-                  onChange={(name) => setSystem({ name })}
-                />
+                {system.hidden ? (
+                  <p>
+                    {__(
+                      "Claims space for its faction like a system, but isn't shown on the site. Use it to shape borders.",
+                      "twilight-of-steel-core",
+                    )}
+                  </p>
+                ) : (
+                  <TextControl
+                    __next40pxDefaultSize
+                    label={__("Name", "twilight-of-steel-core")}
+                    value={system.name}
+                    onChange={(name) => setSystem({ name })}
+                  />
+                )}
                 <SelectControl
                   __next40pxDefaultSize
                   label={__("Held by", "twilight-of-steel-core")}
@@ -180,6 +203,44 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                     setSystem({ faction: faction || undefined })
                   }
                 />
+                <RangeControl
+                  __next40pxDefaultSize
+                  label={__("Reach", "twilight-of-steel-core")}
+                  help={__(
+                    "How far its territory reaches into empty space. Reset to follow the sector's.",
+                    "twilight-of-steel-core",
+                  )}
+                  value={system.reach ?? reach}
+                  min={REACH_MIN}
+                  max={REACH_MAX}
+                  allowReset
+                  resetFallbackValue={reach}
+                  onChange={(value) =>
+                    setSystem({
+                      reach:
+                        value === undefined || value === reach
+                          ? undefined
+                          : value,
+                    })
+                  }
+                />
+                <RangeControl
+                  __next40pxDefaultSize
+                  label={__("Influence", "twilight-of-steel-core")}
+                  help={__(
+                    "Pushes its borders with neighbouring systems away from it, deeper into theirs.",
+                    "twilight-of-steel-core",
+                  )}
+                  value={system.influence ?? 0}
+                  min={0}
+                  max={INFLUENCE_MAX}
+                  step={5}
+                  allowReset
+                  resetFallbackValue={0}
+                  onChange={(value) =>
+                    setSystem({ influence: value || undefined })
+                  }
+                />
                 <Button
                   variant="secondary"
                   isDestructive
@@ -190,18 +251,20 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                     setPicked(undefined);
                   }}
                 >
-                  {__("Remove system", "twilight-of-steel-core")}
+                  {system.hidden
+                    ? __("Remove claim point", "twilight-of-steel-core")
+                    : __("Remove system", "twilight-of-steel-core")}
                 </Button>
               </>
             ) : (
               <p>
                 {__(
-                  "Pick a system on the map to edit it, or drag it to move it.",
+                  "Pick a system or claim point on the map to edit it, or drag it to move it.",
                   "twilight-of-steel-core",
                 )}
               </p>
             )}
-            <p>
+            <Flex justify="flex-start" style={{ marginTop: 16 }}>
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -222,7 +285,42 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
               >
                 {__("Add system", "twilight-of-steel-core")}
               </Button>
-            </p>
+              <Button
+                variant="secondary"
+                disabled={!factions.length}
+                onClick={() => {
+                  const id = newId("c");
+                  // Next to the picked system, for its faction; or else in
+                  // open space for the first faction.
+                  const spot = system
+                    ? {
+                        x: Math.round(
+                          Math.min(
+                            width,
+                            system.x + (system.reach ?? reach) / 2,
+                          ),
+                        ),
+                        y: Math.round(system.y),
+                      }
+                    : openSpot(width, height, systems);
+                  setAttributes({
+                    systems: [
+                      ...systems,
+                      {
+                        id,
+                        name: __("Claim point", "twilight-of-steel-core"),
+                        ...spot,
+                        faction: system?.faction ?? factions[0]?.id,
+                        hidden: true,
+                      },
+                    ],
+                  });
+                  setPicked(id);
+                }}
+              >
+                {__("Add claim point", "twilight-of-steel-core")}
+              </Button>
+            </Flex>
           </PanelBody>
 
           <PanelBody title={__("Factions", "twilight-of-steel-core")}>
@@ -307,7 +405,7 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
               __next40pxDefaultSize
               label={__("Reach", "twilight-of-steel-core")}
               help={__(
-                "How far a system's territory reaches. Space farther from every system is unclaimed.",
+                "How far a system's territory reaches, unless it has its own. Space farther from every system is unclaimed.",
                 "twilight-of-steel-core",
               )}
               value={reach}

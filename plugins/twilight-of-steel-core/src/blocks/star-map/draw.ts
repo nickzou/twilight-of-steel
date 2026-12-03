@@ -9,6 +9,7 @@ import { type ZoomTransform, zoom, zoomIdentity } from "d3-zoom";
 import {
   type Cell,
   type Point,
+  reachOf,
   type Sector,
   type StarSystem,
   sectorGeometry,
@@ -159,13 +160,20 @@ export function drawMap(
       .attr("y2", ([, b]) => b.y);
   }
 
+  // Systems, and in the editor claim points too (on the site they're
+  // hidden). The picked one shows how far it reaches.
   function drawSystems() {
     const colors = new Map(sector.factions.map((f) => [f.id, f.color]));
+    const editing = Boolean(options.onMove);
     const group = systems
       .selectAll<SVGGElement, StarSystem>("g")
-      .data(sector.systems, (s) => s.id)
+      .data(
+        sector.systems.filter((s) => editing || !s.hidden),
+        (s) => s.id,
+      )
       .join((enter) => {
         const g = enter.append("g").attr("class", "twilight-star-map__system");
+        g.append("circle").attr("class", "twilight-star-map__reach");
         g.append("circle").attr("class", "twilight-star-map__ring");
         g.append("circle").attr("class", "twilight-star-map__star");
         g.append("text");
@@ -173,13 +181,15 @@ export function drawMap(
       })
       .attr("transform", (s) => `translate(${s.x},${s.y})`)
       .classed("is-picked", (s) => s.id === picked)
-      .classed("is-unclaimed", (s) => !colors.has(s.faction ?? ""));
+      .classed("is-claim", (s) => Boolean(s.hidden))
+      .classed("is-unclaimed", (s) => !colors.has(s.faction ?? ""))
+      .style("--faction", (s) => colors.get(s.faction ?? "") ?? "#c9d1e0");
     group
-      .select(".twilight-star-map__star")
-      .attr("fill", (s) => colors.get(s.faction ?? "") ?? "#c9d1e0");
-    group.select("text").text((s) => s.name);
+      .select(".twilight-star-map__reach")
+      .attr("r", (s) => reachOf(s, sector));
+    group.select("text").text((s) => (s.hidden ? "" : s.name));
 
-    if (options.onMove) group.call(dragging);
+    if (editing) group.call(dragging);
   }
 
   // Dragging a system in the editor: the territory follows as it goes, and

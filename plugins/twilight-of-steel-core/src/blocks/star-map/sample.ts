@@ -1,5 +1,6 @@
-// A made-up sector to start from: three factions and a few unclaimed
-// systems, so there's something to see and move around.
+// A made-up sector to start from: three factions, a few unclaimed systems,
+// a capital with a wider reach and more influence, and a claim point, so
+// there's something to see and move around.
 
 import type { Sector } from "./geometry";
 
@@ -13,7 +14,16 @@ export const SAMPLE_SECTOR: Omit<
     { id: "league", name: "Free Drift League", color: "#d9b23a" },
   ],
   systems: [
-    { id: "s1", name: "Ostrava", x: 190, y: 210, faction: "hegemony" },
+    // The Hegemony's capital: reaches farther, and pushes its borders.
+    {
+      id: "s1",
+      name: "Ostrava",
+      x: 190,
+      y: 210,
+      faction: "hegemony",
+      reach: 170,
+      influence: 60,
+    },
     { id: "s2", name: "Kessel Gate", x: 300, y: 150, faction: "hegemony" },
     { id: "s3", name: "Marrow", x: 120, y: 340, faction: "hegemony" },
     { id: "s4", name: "Iron Psalm", x: 270, y: 300, faction: "hegemony" },
@@ -31,5 +41,14 @@ export const SAMPLE_SECTOR: Omit<
     { id: "s16", name: "The Hollow", x: 160, y: 590 },
     { id: "s17", name: "Ashfall", x: 850, y: 560 },
     { id: "s18", name: "Wren", x: 760, y: 440 },
+    // The League's hold on the empty space south-east of Saltglass.
+    {
+      id: "c1",
+      name: "Claim point",
+      x: 680,
+      y: 640,
+      faction: "league",
+      hidden: true,
+    },
   ],
 };

@@ -33,6 +33,9 @@ foreach ($attributes['systems'] ?? [] as $system) {
         'x' => max(0, min($width, (float) ($system['x'] ?? 0))),
         'y' => max(0, min($height, (float) ($system['y'] ?? 0))),
         'faction' => isset($system['faction']) ? (string) $system['faction'] : null,
+        'reach' => isset($system['reach']) ? max(20, min(400, (float) $system['reach'])) : null,
+        'influence' => isset($system['influence']) ? max(0, min(200, (float) $system['influence'])) : null,
+        'hidden' => !empty($system['hidden']) ? true : null,
     ], fn ($value) => $value !== null);
 }
 
@@ -45,7 +48,8 @@ $sector = [
     'systems' => $systems,
 ];
 
-$names = implode(', ', array_column($systems, 'name'));
+// Claim points aren't shown, so aren't named.
+$names = implode(', ', array_column(array_filter($systems, fn ($system) => empty($system['hidden'])), 'name'));
 ?>
 <figure <?php echo get_block_wrapper_attributes(['data-sector' => wp_json_encode($sector)]); ?>>
     <svg viewBox="0 0 <?php echo $width; ?> <?php echo $height; ?>" role="img"
