@@ -1,0 +1,119 @@
+/*
+ * Star map block: deep space behind, the map drawn over it by draw.ts. Names
+ * and stars are sized by --twilight-zoom, screen pixels per map unit, so they
+ * stay the same size on screen as the map is drawn bigger or zoomed.
+ */
+.wp-block-twilight-star-map {
+  --twilight-zoom: 1;
+  position: relative;
+  margin-inline: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: radial-gradient(ellipse at 30% 20%, #141a2e, #05070d 70%);
+  color: #d5dcea;
+  font-family: var(--wp--preset--font-family--firjar, sans-serif);
+}
+
+.wp-block-twilight-star-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: grab;
+  /* One finger scrolls the page; two pan and zoom the map (draw.ts). */
+  touch-action: pan-x pan-y;
+  user-select: none;
+}
+
+.wp-block-twilight-star-map svg:active {
+  cursor: grabbing;
+}
+
+.twilight-star-map__stars circle {
+  fill: #fff;
+}
+
+.twilight-star-map__territories path {
+  fill-opacity: 0.22;
+  stroke-opacity: 0.22;
+  stroke-width: 1;
+}
+
+.twilight-star-map__borders path {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.twilight-star-map__lanes line {
+  stroke: #fff;
+  stroke-opacity: 0.18;
+  stroke-width: calc(1px / var(--twilight-zoom));
+  stroke-dasharray: calc(4px / var(--twilight-zoom))
+    calc(3px / var(--twilight-zoom));
+}
+
+.twilight-star-map__star {
+  r: calc(4px / var(--twilight-zoom));
+  stroke: #05070d;
+  stroke-width: calc(1.2px / var(--twilight-zoom));
+}
+
+.twilight-star-map__system.is-unclaimed .twilight-star-map__star {
+  r: calc(3px / var(--twilight-zoom));
+}
+
+.twilight-star-map__ring {
+  r: calc(9px / var(--twilight-zoom));
+  fill: none;
+  stroke: #fff;
+  stroke-width: calc(1.5px / var(--twilight-zoom));
+  opacity: 0;
+}
+
+.twilight-star-map__system.is-picked .twilight-star-map__ring {
+  opacity: 1;
+}
+
+.twilight-star-map__system text {
+  fill: currentColor;
+  font-size: calc(11px / var(--twilight-zoom));
+  text-anchor: middle;
+  dominant-baseline: hanging;
+  transform: translateY(calc(7px / var(--twilight-zoom)));
+  /* A dark outline keeps names readable over territory. */
+  paint-order: stroke;
+  stroke: #05070d;
+  stroke-width: calc(3px / var(--twilight-zoom));
+  stroke-linejoin: round;
+}
+
+.twilight-star-map__system.is-unclaimed text {
+  opacity: 0.6;
+}
+
+/* Systems can be dragged in the editor. */
+.editor-styles-wrapper .twilight-star-map__system {
+  cursor: move;
+}
+
+.twilight-star-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+  font-size: 0.8125rem;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.twilight-star-map__legend li::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: 0.4em;
+  border-radius: 50%;
+  background: var(--faction);
+}

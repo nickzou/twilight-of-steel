@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/star-map",
+  "title": "Star Map",
+  "category": "widgets",
+  "icon": "star-filled",
+  "description": "A map of a sector of space: its star systems, and the territory and borders of the factions that hold them.",
+  "keywords": ["map", "sector", "stars", "territory"],
+  "textdomain": "twilight-of-steel-core",
+  "attributes": {
+    "width": {
+      "type": "number",
+      "default": 1000
+    },
+    "height": {
+      "type": "number",
+      "default": 700
+    },
+    "reach": {
+      "type": "number",
+      "default": 130
+    },
+    "lanes": {
+      "type": "boolean",
+      "default": true
+    },
+    "factions": {
+      "type": "array",
+      "default": []
+    },
+    "systems": {
+      "type": "array",
+      "default": []
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"]
+  },
+  "editorScript": "file:./index.js",
+  "viewScript": "file:./view.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}
