@@ -325,7 +325,11 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
 
           <PanelBody title={__("Factions", "twilight-of-steel-core")}>
             {factions.map((faction) => (
-              <Flex key={faction.id} align="flex-end">
+              <Flex
+                key={faction.id}
+                align="flex-end"
+                style={{ marginBottom: 12 }}
+              >
                 <Dropdown
                   popoverProps={{ placement: "left-start" }}
                   renderToggle={({ onToggle }) => (
