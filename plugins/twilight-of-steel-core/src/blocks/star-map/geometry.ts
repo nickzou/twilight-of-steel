@@ -101,6 +101,10 @@ export function sectorGeometry(sector: Sector): Geometry {
   const points: Point[] = systems.map((s) => [s.x, s.y]);
   const delaunay = Delaunay.from(points);
   const voronoi = delaunay.voronoi([0, 0, width, height]);
+  // A system's neighbours. With fewer than three systems, or all in a line,
+  // d3 fills gaps with -1, which isn't one.
+  const neighbors = (i: number) =>
+    [...delaunay.neighbors(i)].filter((j) => j >= 0 && j < systems.length);
   // Floating-point slack when checking which neighbour an edge is shared with.
   const epsilon = Math.max(width, height) * 1e-6;
 
@@ -124,7 +128,7 @@ export function sectorGeometry(sector: Sector): Geometry {
       // An edge shared with a neighbour is as far from it as from this
       // system. All systems reach equally far, so the neighbour's cell has
       // the same edge. Any other edge is on the rim of the reach.
-      const shared = [...delaunay.neighbors(i)].find(
+      const shared = neighbors(i).find(
         (j) => Math.abs(dist(mid, points[j]) - own) < epsilon,
       );
       const across = shared === undefined ? undefined : systems[shared];
@@ -136,16 +140,16 @@ export function sectorGeometry(sector: Sector): Geometry {
 
   const lanes: [StarSystem, StarSystem][] = [];
   if (sector.lanes) {
-    const { halfedges, triangles } = delaunay;
-    for (let e = 0; e < halfedges.length; e++) {
-      // Each edge once: from the half with the higher index, or the hull's.
-      if (e < halfedges[e]) continue;
-      const i = triangles[e];
-      const j = triangles[e % 3 === 2 ? e - 2 : e + 1];
-      if (dist(points[i], points[j]) <= reach * 1.5) {
-        lanes.push([systems[i], systems[j]]);
+    // From the neighbours, not the triangles: with fewer than three
+    // systems, or all in a line, there are none, only placeholders.
+    systems.forEach((system, i) => {
+      for (const j of neighbors(i)) {
+        // Each pair once.
+        if (j > i && dist(points[i], points[j]) <= reach * 1.5) {
+          lanes.push([system, systems[j]]);
+        }
       }
-    }
+    });
   }
 
   return { cells, lanes };

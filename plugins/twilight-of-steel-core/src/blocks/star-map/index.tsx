@@ -40,6 +40,25 @@ const COLORS = [
   "#c9d1e0",
 ].map((color) => ({ color, name: color }));
 
+// Where to put a new system: of a few random spots away from the edges, the
+// one farthest from every system already there, so it doesn't land on one.
+function openSpot(width: number, height: number, systems: StarSystem[]) {
+  let best = { x: Math.round(width / 2), y: Math.round(height / 2) };
+  let bestDistance = -1;
+  for (let i = 0; i < 40; i++) {
+    const x = Math.round(width * (0.1 + 0.8 * Math.random()));
+    const y = Math.round(height * (0.1 + 0.8 * Math.random()));
+    const distance = Math.min(
+      ...systems.map((s) => Math.hypot(s.x - x, s.y - y)),
+    );
+    if (distance > bestDistance) {
+      best = { x, y };
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 const newId = (prefix: string) =>
   `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -193,8 +212,7 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                       {
                         id,
                         name: __("New system", "twilight-of-steel-core"),
-                        x: Math.round(width / 2),
-                        y: Math.round(height / 2),
+                        ...openSpot(width, height, systems),
                         faction: system?.faction,
                       },
                     ],
