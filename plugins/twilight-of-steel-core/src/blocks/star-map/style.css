@@ -92,6 +92,9 @@
   stroke: #fff;
   stroke-width: calc(1.5px / var(--twilight-zoom));
   opacity: 0;
+  /* Unseen until picked, but there to grab: stars are small, and claim
+     points are hollow, which the pointer would only find on their outline. */
+  pointer-events: all;
 }
 
 .twilight-star-map__system.is-picked .twilight-star-map__ring {
