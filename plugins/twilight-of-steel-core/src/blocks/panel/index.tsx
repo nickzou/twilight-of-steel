@@ -17,6 +17,7 @@ import {
 import { type BlockConfiguration, registerBlockType } from "@wordpress/blocks";
 import {
   Button,
+  Flex,
   FocalPointPicker,
   Notice,
   PanelBody,
@@ -35,8 +36,11 @@ import type { CSSProperties } from "react";
 import metadata from "./block.json";
 import {
   BubbleStage,
+  continueBubble,
+  family,
   newBubble,
   type PanelBubble,
+  removeBubble,
   restyle,
   stageHeight,
 } from "./bubbles";
@@ -513,11 +517,29 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                 label={__("Style", "twilight-of-steel-core")}
                 value={active.spec.style}
                 options={BUBBLE_STYLES}
-                onChange={(style: string) =>
-                  updateActive({
-                    spec: restyle(stageRef.current, active, style),
-                  })
+                help={
+                  family(bubbles, active).length > 1
+                    ? __(
+                        "For all of this speech's linked bubbles.",
+                        "twilight-of-steel-core",
+                      )
+                    : undefined
                 }
+                onChange={(style: string) => {
+                  // Linked bubbles share the first one's style.
+                  const restyled = new Map(
+                    family(bubbles, active).map((b) => [
+                      b.id,
+                      restyle(stageRef.current, b, style),
+                    ]),
+                  );
+                  setBubbles(
+                    bubbles.map((b) => {
+                      const spec = restyled.get(b.id);
+                      return spec ? { ...b, spec } : b;
+                    }),
+                  );
+                }}
               />
               <SelectControl
                 __next40pxDefaultSize
@@ -537,16 +559,41 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
                 step={10}
                 onChange={(width?: number) => width && updateActive({ width })}
               />
-              <Button
-                variant="secondary"
-                isDestructive
-                onClick={() => {
-                  setBubbles(bubbles.filter((b) => b.id !== active.id));
-                  setActiveId(null);
-                }}
-              >
-                {__("Delete bubble", "twilight-of-steel-core")}
-              </Button>
+              <Flex justify="flex-start" wrap>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    const next = continueBubble(
+                      stageRef.current,
+                      bubbles,
+                      active,
+                      stageHeight(aspectRatio),
+                    );
+                    setBubbles(next.bubbles);
+                    setActiveId(next.added.id);
+                  }}
+                >
+                  {__("Continue speech", "twilight-of-steel-core")}
+                </Button>
+                <Button
+                  variant="secondary"
+                  isDestructive
+                  onClick={() => {
+                    setBubbles(
+                      removeBubble(stageRef.current, bubbles, active.id),
+                    );
+                    setActiveId(null);
+                  }}
+                >
+                  {__("Delete bubble", "twilight-of-steel-core")}
+                </Button>
+              </Flex>
+              <p className="components-base-control__help">
+                {__(
+                  "Continue speech adds a bubble linked to this one, for the same speaker after a pause. Apart, they're joined by a connector; overlapping, their outlines merge.",
+                  "twilight-of-steel-core",
+                )}
+              </p>
             </PanelBody>
           )}
         </InspectorControls>

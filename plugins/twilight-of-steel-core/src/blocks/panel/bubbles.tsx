@@ -133,6 +133,140 @@ export function newBubble(bubbles: PanelBubble[], height: number): PanelBubble {
   };
 }
 
+// Linked bubbles: one speaker's speech split across bubbles, read in order.
+// In comical-js they're a family, sharing a level, each with its own order.
+// The first (the parent) points its tail at the speaker and sets the style
+// for all of them; each of the others has a joiner, a short tail to the one
+// before it, drawn as a connector when they're apart. Where they overlap,
+// their outlines merge instead.
+
+// A bubble's family, in order. A bubble with no level is on its own.
+export function family(
+  bubbles: PanelBubble[],
+  bubble: PanelBubble,
+): PanelBubble[] {
+  if (bubble.spec.level === undefined) return [bubble];
+  return bubbles
+    .filter((b) => b.spec.level === bubble.spec.level)
+    .sort((a, b) => (a.spec.order ?? 0) - (b.spec.order ?? 0));
+}
+
+// A bubble's height on the stage, while it's drawn; a guess from its text
+// size otherwise.
+const heightOf = (stage: HTMLElement | null, bubble: PanelBubble) =>
+  bubbleElement(stage, bubble.id)?.offsetHeight ?? bubble.size * 3;
+
+const centreOf = (stage: HTMLElement | null, bubble: PanelBubble) => ({
+  x: bubble.x + bubble.width / 2,
+  y: bubble.y + heightOf(stage, bubble) / 2,
+});
+
+// The joiner from a bubble to the one before it, as initializeChild in
+// comical-js makes it: from centre to centre. comical-js keeps it attached
+// as either moves.
+function joiner(
+  stage: HTMLElement | null,
+  bubble: PanelBubble,
+  before: PanelBubble,
+): BubbleSpec["tails"][number] {
+  const root = centreOf(stage, bubble);
+  const tip = centreOf(stage, before);
+  return {
+    tipX: Math.round(tip.x),
+    tipY: Math.round(tip.y),
+    midpointX: Math.round((root.x + tip.x) / 2),
+    midpointY: Math.round((root.y + tip.y) / 2),
+    joiner: true,
+    autoCurve: true,
+  };
+}
+
+// Continue a bubble's speech in a new bubble, linked after the last of its
+// family: below it, or beside it if there's no room below.
+export function continueBubble(
+  stage: HTMLElement | null,
+  bubbles: PanelBubble[],
+  from: PanelBubble,
+  height: number,
+): { bubbles: PanelBubble[]; added: PanelBubble } {
+  // A bubble from before families get its own level now.
+  const level =
+    from.spec.level ??
+    Math.max(0, ...bubbles.map((b) => b.spec.level ?? 0)) + 1;
+  const linked = bubbles.map((b) =>
+    // Order 0 counts as none in comical-js, so a family starts at 1.
+    b.id === from.id && (!b.spec.order || b.spec.level === undefined)
+      ? { ...b, spec: { ...b.spec, level, order: b.spec.order || 1 } }
+      : b,
+  );
+  const members = family(linked, linked.find((b) => b.id === from.id) ?? from);
+  const parent = members[0];
+  const last = members[members.length - 1];
+
+  const gap = 60;
+  const lastHeight = heightOf(stage, last);
+  const clampX = (x: number) =>
+    Math.round(Math.max(0, Math.min(STAGE_WIDTH - last.width, x)));
+  let x = clampX(last.x + 40);
+  let y = last.y + lastHeight + gap;
+  if (y + lastHeight > height) {
+    x = clampX(last.x + last.width + gap);
+    y = last.y;
+  }
+
+  const added: PanelBubble = {
+    id: Math.random().toString(36).slice(2, 10),
+    text: "",
+    x,
+    y: Math.round(Math.max(0, y)),
+    width: last.width,
+    size: last.size,
+    spec: {
+      version: parent.spec.version,
+      style: parent.spec.style,
+      outerBorderColor: parent.spec.outerBorderColor,
+      level,
+      order: (last.spec.order ?? 1) + 1,
+      tails: [],
+    },
+  };
+  added.spec.tails = [joiner(stage, added, last)];
+  return { bubbles: [...linked, added], added };
+}
+
+// Remove a bubble, keeping the rest of its family linked: if it was the
+// first, the next takes over its tail to the speaker.
+export function removeBubble(
+  stage: HTMLElement | null,
+  bubbles: PanelBubble[],
+  id: string,
+): PanelBubble[] {
+  const gone = bubbles.find((b) => b.id === id);
+  const rest = bubbles.filter((b) => b.id !== id);
+  if (!gone || gone.spec.level === undefined) return rest;
+
+  const members = family(rest, gone);
+  const relinked = new Map<string, PanelBubble>();
+  members.forEach((bubble, k) => {
+    const tails =
+      k === 0
+        ? bubble.spec.tails.some((t) => t.joiner)
+          ? gone.spec.tails.filter((t) => !t.joiner)
+          : bubble.spec.tails
+        : [joiner(stage, bubble, members[k - 1])];
+    relinked.set(bubble.id, {
+      ...bubble,
+      spec: {
+        ...bubble.spec,
+        // The new first bubble sets the style for the rest.
+        style: members[0].spec.style,
+        tails,
+      },
+    });
+  });
+  return rest.map((b) => relinked.get(b.id) ?? b);
+}
+
 // Switch a bubble to another comical-js style, keeping its tail and level.
 // Works on the live element, so only while editing.
 export function restyle(
@@ -263,7 +397,7 @@ export function BubbleStage({
   // Redraw when bubbles are added, removed or restyled. (Moves and text
   // changes comical-js notices by itself.)
   const shape = bubbles
-    .map((b) => `${b.id}:${b.spec.style}:${b.spec.level}`)
+    .map((b) => `${b.id}:${b.spec.style}:${b.spec.level}:${b.spec.order}`)
     .join();
   useEffect(() => {
     const stage = stageRef.current;
@@ -284,6 +418,15 @@ export function BubbleStage({
     }, 400);
     return () => clearTimeout(timer);
   }, [bubbles, isEditing, stageRef]);
+
+  // A new bubble, still empty, is ready to type into.
+  useEffect(() => {
+    const bubble = latest.current.bubbles.find((b) => b.id === activeId);
+    if (!isEditing || !bubble || bubble.text) return;
+    bubbleElement(stageRef.current, bubble.id)
+      ?.querySelector<HTMLElement>("[contenteditable]")
+      ?.focus();
+  }, [activeId, isEditing, stageRef]);
 
   const update = (id: string, changes: Partial<PanelBubble>) =>
     onChangeBubbles(
