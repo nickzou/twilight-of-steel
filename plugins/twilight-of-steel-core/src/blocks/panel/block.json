@@ -39,6 +39,37 @@
       "type": "string",
       "default": ""
     },
+    "borderWidth": {
+      "type": "number",
+      "default": 3
+    },
+    "borderColor": {
+      "type": "string"
+    },
+    "borderGradient": {
+      "type": "string"
+    },
+    "offsetX": {
+      "type": "number",
+      "default": 0
+    },
+    "offsetY": {
+      "type": "number",
+      "default": 0
+    },
+    "layer": {
+      "type": "number",
+      "default": 0
+    },
+    "mobile": {
+      "type": "object",
+      "default": {}
+    },
+    "borderAlign": {
+      "type": "string",
+      "enum": ["inside", "center", "outside"],
+      "default": "inside"
+    },
     "style": {
       "type": "object",
       "default": {

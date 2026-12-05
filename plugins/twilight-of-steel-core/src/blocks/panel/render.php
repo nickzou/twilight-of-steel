@@ -7,8 +7,6 @@
  */
 
 $id = (int) ($attributes['id'] ?? 0);
-$focal = $attributes['focalPoint'] ?? ['x' => 0.5, 'y' => 0.5];
-$position = sprintf('%s%% %s%%', round($focal['x'] * 100, 2), round($focal['y'] * 100, 2));
 $aspect = preg_replace('#[^0-9./ ]#', '', $attributes['aspectRatio'] ?? '4/3');
 
 // The image's rendered width, for srcset: its share of the page grid on wide
@@ -20,7 +18,6 @@ $sizes = sprintf('(width <= 480px) 100vw, %dpx', ceil(1200 * $span / $columns));
 $image = $id ? wp_get_attachment_image($id, 'full', false, array_filter([
     'alt' => $attributes['alt'] ?: null,
     'sizes' => $sizes,
-    'style' => "object-position: {$position}",
     'loading' => 'lazy',
 ])) : '';
 
@@ -51,8 +48,79 @@ foreach ($attributes['bubbles'] ?? [] as $bubble) {
     ];
 }
 
+// The panel's look (style.css, look.ts): its border, overlap and focal
+// point, as custom properties: --twilight-d-* for every size, and
+// --twilight-m-* for what's set for phones. index.tsx does the same in the
+// editor. The wrapper's styles go through safecss_filter_attr(), which keeps
+// custom properties but drops border-image and rgb(), so every value is
+// checked here and colours are passed as hex.
+$look_vars = function (array $look, string $prefix): string {
+    $vars = [];
+    $set = function (string $name, string $value) use (&$vars, $prefix) {
+        $vars[] = "--twilight-{$prefix}-{$name}: {$value}";
+    };
+    $clamp = fn ($value, $min, $max) => min($max, max($min, (float) $value));
+
+    if (isset($look['borderWidth'])) {
+        $set('stroke-width', $clamp($look['borderWidth'], 0, 10) . 'px');
+    }
+
+    // The colour picker saves hex (#rrggbbaa with alpha); any rgb() is
+    // converted.
+    $color = trim((string) ($look['borderColor'] ?? ''));
+    if (preg_match('/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,\/]+([\d.]+)(%?))?\s*\)$/i', $color, $rgb)) {
+        $alpha = isset($rgb[4]) && $rgb[4] !== '' ? (float) $rgb[4] / ($rgb[5] ? 100 : 1) : 1;
+        $color = vsprintf('#%02x%02x%02x%02x', [
+            ...array_map(fn ($channel) => min(255, (int) $channel), array_slice($rgb, 1, 3)),
+            (int) round(min(1, $alpha) * 255),
+        ]);
+    }
+    if (preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|var\(--wp--preset--color--[\w-]+\))$/i', $color)) {
+        $set('stroke-color', $color);
+    }
+
+    $gradient = trim((string) ($look['borderGradient'] ?? ''));
+    if (preg_match('/^(repeating-)?(linear|radial|conic)-gradient\([\w\s#%.,()+\-]*\)$/i', $gradient)) {
+        $set('border-gradient', $gradient);
+    } elseif ($prefix === 'm' && array_key_exists('borderColor', $look)) {
+        // A colour for phones replaces a gradient set for every size.
+        $set('border-gradient', 'none');
+    }
+
+    $align = ['inside' => '0', 'center' => '0.5', 'outside' => '1'];
+    if (isset($look['borderAlign'], $align[$look['borderAlign']])) {
+        $set('stroke-align', $align[$look['borderAlign']]);
+    }
+
+    foreach (['offsetX' => 'offset-x', 'offsetY' => 'offset-y'] as $key => $name) {
+        if (!empty($look[$key])) {
+            $set($name, $clamp($look[$key], -50, 50) . '%');
+        }
+    }
+    if (!empty($look['layer'])) {
+        $set('layer', (string) (int) round($clamp($look['layer'], 0, 10)));
+    }
+    if (isset($look['focalPoint']['x'], $look['focalPoint']['y'])) {
+        $set('focal', sprintf(
+            '%s%% %s%%',
+            round($clamp($look['focalPoint']['x'], 0, 1) * 100, 2),
+            round($clamp($look['focalPoint']['y'], 0, 1) * 100, 2)
+        ));
+    }
+
+    return implode('; ', $vars);
+};
+
+$look_keys = ['borderWidth', 'borderColor', 'borderGradient', 'borderAlign', 'offsetX', 'offsetY', 'layer', 'focalPoint'];
+$styles = array_filter([
+    "aspect-ratio: {$aspect}",
+    $look_vars(array_intersect_key($attributes, array_flip($look_keys)), 'd'),
+    $look_vars(array_intersect_key((array) ($attributes['mobile'] ?? []), array_flip($look_keys)), 'm'),
+]);
+$wrapper = ['style' => implode('; ', $styles)];
+
 echo twilight_view('blocks.panel', [
-    'wrapper' => get_block_wrapper_attributes(['style' => "aspect-ratio: {$aspect}"]),
+    'wrapper' => get_block_wrapper_attributes($wrapper),
     'image' => $image,
     'bubbles' => $bubbles,
     'outlines' => $bubbles ? twilight_sanitize_bubble_outlines($attributes['outlines'] ?? '') : '',

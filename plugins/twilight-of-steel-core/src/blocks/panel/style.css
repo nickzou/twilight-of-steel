@@ -1,12 +1,66 @@
-/* A panel keeps its shape at every size: bubbles (to come) are positioned
-   within it, so it can be resized and moved, but never reshaped. The
-   artwork is cropped to that shape around its focal point. */
+/* A panel keeps its shape at every size: bubbles are positioned within it,
+   so it can be resized and moved, but never reshaped. The artwork is
+   cropped to that shape around its focal point. */
 .wp-block-twilight-panel {
   position: relative;
   margin: 0;
-  overflow: hidden;
-  border: 3px solid #111;
   background: #e8e4dc;
+}
+
+/*
+ * The panel's look: its border, overlap and focal point (look.ts). Each
+ * value comes in as --twilight-d-* for every size and, if set for phones,
+ * --twilight-m-* for 480px and narrower (WordPress's @mobile breakpoint),
+ * falling back to the first. Offsets don't fall back: on phones panels
+ * stack, and would be pushed off-screen.
+ */
+.wp-block-twilight-panel {
+  --twilight-stroke-width: var(--twilight-d-stroke-width, 3px);
+  --twilight-stroke-color: var(--twilight-d-stroke-color, #111);
+  --twilight-border-gradient: var(--twilight-d-border-gradient, none);
+  --twilight-stroke-align: var(--twilight-d-stroke-align, 0);
+  --twilight-focal: var(--twilight-d-focal, 50% 50%);
+  z-index: var(--twilight-d-layer, auto);
+  translate: var(--twilight-d-offset-x, 0) var(--twilight-d-offset-y, 0);
+}
+
+@media (width <= 480px) {
+  .wp-block-twilight-panel {
+    --twilight-stroke-width: var(
+      --twilight-m-stroke-width,
+      var(--twilight-d-stroke-width, 3px)
+    );
+    --twilight-stroke-color: var(
+      --twilight-m-stroke-color,
+      var(--twilight-d-stroke-color, #111)
+    );
+    --twilight-border-gradient: var(
+      --twilight-m-border-gradient,
+      var(--twilight-d-border-gradient, none)
+    );
+    --twilight-stroke-align: var(
+      --twilight-m-stroke-align,
+      var(--twilight-d-stroke-align, 0)
+    );
+    --twilight-focal: var(--twilight-m-focal, var(--twilight-d-focal, 50% 50%));
+    z-index: var(--twilight-m-layer, var(--twilight-d-layer, auto));
+    translate: var(--twilight-m-offset-x, 0) var(--twilight-m-offset-y, 0);
+  }
+}
+
+/* The stroke, drawn over the artwork (under the bubbles) like an
+   illustration program's: inside the panel's edge (align 0), across it
+   (0.5) or outside it (1), and the panel keeps its size either way. A
+   gradient, if any, replaces the colour. The panel itself doesn't clip, so
+   a stroke can reach past its edge; its layers do. */
+.wp-block-twilight-panel::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--twilight-stroke-align) * var(--twilight-stroke-width));
+  box-sizing: border-box;
+  border: var(--twilight-stroke-width) solid var(--twilight-stroke-color);
+  border-image: var(--twilight-border-gradient) 1;
+  pointer-events: none;
 }
 
 .wp-block-twilight-panel img {
@@ -14,6 +68,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--twilight-focal);
 }
 
 /*
@@ -22,12 +77,8 @@
  * site, positions are percentages and the font size is in container units
  * (render.php); in the editor, a fixed-size stage is scaled (bubbles.tsx).
  * Padding is in em for the same reason.
- *
- * content-box: the panel's shape applies to the area inside the border,
- * which is the area the bubbles are laid out in.
  */
 .wp-block-twilight-panel {
-  box-sizing: content-box;
   container-type: inline-size;
 }
 
@@ -35,6 +86,7 @@
 .twilight-bubbles__outlines {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
 .twilight-bubbles__outlines {
