@@ -318,6 +318,16 @@ export function BubbleStage({
   });
   latest.current = { bubbles, onChangeBubbles, onChangeOutlines, onActivate };
 
+  // Every change to the bubbles goes through here, which keeps
+  // latest.current.bubbles up to date at once, not only on the next render.
+  // comical-js reacts to a change before that render (bold text is wider,
+  // so it redraws the outline and rewrites the spec), and copying its spec
+  // into the bubbles as they were before would undo the change.
+  const changeBubbles = (next: PanelBubble[]) => {
+    latest.current.bubbles = next;
+    latest.current.onChangeBubbles(next);
+  };
+
   // Scale the stage to the panel's width.
   useLayoutEffect(() => {
     const panel = stageRef.current?.parentElement;
@@ -364,7 +374,7 @@ export function BubbleStage({
     // Dragging a tail rewrites the bubble's data-bubble attribute; copy the
     // new spec into the block's attributes.
     const observer = new MutationObserver(() => {
-      const { bubbles: current, onChangeBubbles: change } = latest.current;
+      const current = latest.current.bubbles;
       let changed = false;
       const next = current.map((bubble) => {
         const element = bubbleElement(stage, bubble.id);
@@ -374,7 +384,7 @@ export function BubbleStage({
         changed = true;
         return { ...bubble, spec };
       });
-      if (changed) change(next);
+      if (changed) changeBubbles(next);
     });
     observer.observe(stage, {
       subtree: true,
@@ -429,8 +439,10 @@ export function BubbleStage({
   }, [activeId, isEditing, stageRef]);
 
   const update = (id: string, changes: Partial<PanelBubble>) =>
-    onChangeBubbles(
-      bubbles.map((b) => (b.id === id ? { ...b, ...changes } : b)),
+    changeBubbles(
+      latest.current.bubbles.map((b) =>
+        b.id === id ? { ...b, ...changes } : b,
+      ),
     );
 
   // Moving a bubble: comical-js draws tails but leaves placement to us.
@@ -449,7 +461,7 @@ export function BubbleStage({
     const move = (e: PointerEvent) => {
       const x = start.bubbleX + (e.clientX - start.x) / scale;
       const y = start.bubbleY + (e.clientY - start.y) / scale;
-      latest.current.onChangeBubbles(
+      changeBubbles(
         latest.current.bubbles.map((b) =>
           b.id === bubble.id
             ? {
