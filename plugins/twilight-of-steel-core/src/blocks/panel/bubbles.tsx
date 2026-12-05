@@ -267,6 +267,55 @@ export function removeBubble(
   return rest.map((b) => relinked.get(b.id) ?? b);
 }
 
+// A bubble's fill: one colour, or several for a gradient from top to bottom
+// (comical-js spaces them evenly), and how far its drop shadow falls, in
+// stage units. Linked bubbles share it, as they share a style.
+export type Fill = { colors: string[]; shadow: number };
+
+export const SHADOW_MAX = 12;
+
+// What comical-js gives each style (Bubble.getDefaultBubbleSpec): a white
+// to tan gradient and a shadow for captions, see-through for text only,
+// white for the rest.
+export function defaultFill(style: string): Fill {
+  if (style === "caption") return { colors: ["#FFFFFF", "#DFB28B"], shadow: 5 };
+  if (style === "none") return { colors: ["transparent"], shadow: 0 };
+  return { colors: ["#FFFFFF"], shadow: 0 };
+}
+
+export function fillOf(bubble: PanelBubble): Fill {
+  const fallback = defaultFill(bubble.spec.style);
+  return {
+    colors: bubble.spec.backgroundColors?.length
+      ? bubble.spec.backgroundColors
+      : fallback.colors,
+    shadow: bubble.spec.shadowOffset ?? fallback.shadow,
+  };
+}
+
+// Set the fill of a bubble and the bubbles linked to it. Stored in full,
+// defaults too: comical-js only fills in a style's defaults when a bubble is
+// made or restyled.
+export function setFill(
+  bubbles: PanelBubble[],
+  bubble: PanelBubble,
+  fill: Fill,
+): PanelBubble[] {
+  const ids = new Set(family(bubbles, bubble).map((b) => b.id));
+  return bubbles.map((b) =>
+    ids.has(b.id)
+      ? {
+          ...b,
+          spec: {
+            ...b.spec,
+            backgroundColors: fill.colors,
+            shadowOffset: fill.shadow,
+          },
+        }
+      : b,
+  );
+}
+
 // Switch a bubble to another comical-js style, keeping its tail and level.
 // Works on the live element, so only while editing.
 export function restyle(
@@ -404,10 +453,13 @@ export function BubbleStage({
     };
   }
 
-  // Redraw when bubbles are added, removed or restyled. (Moves and text
+  // Redraw when bubbles are added, removed, restyled or refilled. (Moves and text
   // changes comical-js notices by itself.)
   const shape = bubbles
-    .map((b) => `${b.id}:${b.spec.style}:${b.spec.level}:${b.spec.order}`)
+    .map(
+      (b) =>
+        `${b.id}:${b.spec.style}:${b.spec.level}:${b.spec.order}:${b.spec.backgroundColors}:${b.spec.shadowOffset}`,
+    )
     .join();
   useEffect(() => {
     const stage = stageRef.current;

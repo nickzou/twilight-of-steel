@@ -11,6 +11,7 @@ import {
   InspectorControls,
   MediaPlaceholder,
   MediaReplaceFlow,
+  PanelColorSettings,
   useBlockProps,
   __experimentalUseMultipleOriginColorsAndGradients as useMultipleOriginColorsAndGradients,
 } from "@wordpress/block-editor";
@@ -37,11 +38,16 @@ import metadata from "./block.json";
 import {
   BubbleStage,
   continueBubble,
+  defaultFill,
+  type Fill,
   family,
+  fillOf,
   newBubble,
   type PanelBubble,
   removeBubble,
   restyle,
+  SHADOW_MAX,
+  setFill,
   stageHeight,
 } from "./bubbles";
 import {
@@ -144,6 +150,111 @@ function DeviceNote({ device }: { device: Device }) {
 
 // block.json is read as plain JSON, so literal fields (category and so on)
 // are widened to string; the cast restores the block.json shape.
+// A bubble's fill: a colour, or a gradient from top to bottom, and its drop
+// shadow. Captions start with a gradient and a shadow; the rest are white.
+function BubbleFill({
+  fill,
+  linked,
+  onChange,
+  onReset,
+}: {
+  fill: Fill;
+  linked: boolean;
+  onChange: (fill: Fill) => void;
+  onReset: () => void;
+}) {
+  const gradient = fill.colors.length > 1;
+  const [top, bottom = top] = fill.colors;
+  const setColor = (index: number, color?: string) => {
+    const colors = [...fill.colors];
+    colors[index] = color || "transparent";
+    onChange({ ...fill, colors });
+  };
+
+  return (
+    <PanelColorSettings
+      title={__("Bubble fill", "twilight-of-steel-core")}
+      enableAlpha
+      colorSettings={
+        gradient
+          ? [
+              {
+                label: __("Top", "twilight-of-steel-core"),
+                value: top,
+                onChange: (color?: string) => setColor(0, color),
+              },
+              {
+                label: __("Bottom", "twilight-of-steel-core"),
+                value: bottom,
+                onChange: (color?: string) => setColor(1, color),
+              },
+            ]
+          : [
+              {
+                label: __("Colour", "twilight-of-steel-core"),
+                value: top,
+                onChange: (color?: string) => setColor(0, color),
+              },
+            ]
+      }
+    >
+      <div style={{ display: "grid", gap: 16 }}>
+        <ToggleGroupControl
+          __next40pxDefaultSize
+          __nextHasNoMarginBottom
+          isBlock
+          label={__("Fill", "twilight-of-steel-core")}
+          help={
+            linked
+              ? __(
+                  "For all of this speech's linked bubbles.",
+                  "twilight-of-steel-core",
+                )
+              : undefined
+          }
+          value={gradient ? "gradient" : "solid"}
+          onChange={(value) =>
+            onChange({
+              ...fill,
+              colors:
+                value === "gradient"
+                  ? [top, gradient ? bottom : "#DFB28B"]
+                  : [top],
+            })
+          }
+        >
+          <ToggleGroupControlOption
+            value="solid"
+            label={__("Solid", "twilight-of-steel-core")}
+          />
+          <ToggleGroupControlOption
+            value="gradient"
+            label={__("Gradient", "twilight-of-steel-core")}
+          />
+        </ToggleGroupControl>
+        <RangeControl
+          __next40pxDefaultSize
+          __nextHasNoMarginBottom
+          label={__("Shadow", "twilight-of-steel-core")}
+          help={__(
+            "How far the drop shadow falls behind the bubble.",
+            "twilight-of-steel-core",
+          )}
+          value={fill.shadow}
+          min={0}
+          max={SHADOW_MAX}
+          onChange={(shadow?: number) =>
+            onChange({ ...fill, shadow: shadow ?? 0 })
+          }
+        />
+        <Button variant="secondary" onClick={onReset}>
+          {__("Reset to the style's fill", "twilight-of-steel-core")}
+        </Button>
+      </div>
+    </PanelColorSettings>
+  );
+}
+
 registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
   edit: ({ attributes, setAttributes, isSelected, clientId }) => {
     const { id, url, alt, aspectRatio, bubbles, outlines } = attributes;
@@ -511,90 +622,104 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
             />
           </PanelBody>
           {active && (
-            <PanelBody title={__("Bubble", "twilight-of-steel-core")}>
-              <SelectControl
-                __next40pxDefaultSize
-                label={__("Style", "twilight-of-steel-core")}
-                value={active.spec.style}
-                options={BUBBLE_STYLES}
-                help={
-                  family(bubbles, active).length > 1
-                    ? __(
-                        "For all of this speech's linked bubbles.",
-                        "twilight-of-steel-core",
-                      )
-                    : undefined
-                }
-                onChange={(style: string) => {
-                  // Linked bubbles share the first one's style.
-                  const restyled = new Map(
-                    family(bubbles, active).map((b) => [
-                      b.id,
-                      restyle(stageRef.current, b, style),
-                    ]),
-                  );
-                  setBubbles(
-                    bubbles.map((b) => {
-                      const spec = restyled.get(b.id);
-                      return spec ? { ...b, spec } : b;
-                    }),
-                  );
-                }}
-              />
-              <SelectControl
-                __next40pxDefaultSize
-                label={__("Text size", "twilight-of-steel-core")}
-                value={String(active.size)}
-                options={TEXT_SIZES}
-                onChange={(size: string) =>
-                  updateActive({ size: Number(size) })
-                }
-              />
-              <RangeControl
-                __next40pxDefaultSize
-                label={__("Width", "twilight-of-steel-core")}
-                value={active.width}
-                min={80}
-                max={900}
-                step={10}
-                onChange={(width?: number) => width && updateActive({ width })}
-              />
-              <Flex justify="flex-start" wrap>
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    const next = continueBubble(
-                      stageRef.current,
-                      bubbles,
-                      active,
-                      stageHeight(aspectRatio),
+            <>
+              <PanelBody title={__("Bubble", "twilight-of-steel-core")}>
+                <SelectControl
+                  __next40pxDefaultSize
+                  label={__("Style", "twilight-of-steel-core")}
+                  value={active.spec.style}
+                  options={BUBBLE_STYLES}
+                  help={
+                    family(bubbles, active).length > 1
+                      ? __(
+                          "For all of this speech's linked bubbles.",
+                          "twilight-of-steel-core",
+                        )
+                      : undefined
+                  }
+                  onChange={(style: string) => {
+                    // Linked bubbles share the first one's style.
+                    const restyled = new Map(
+                      family(bubbles, active).map((b) => [
+                        b.id,
+                        restyle(stageRef.current, b, style),
+                      ]),
                     );
-                    setBubbles(next.bubbles);
-                    setActiveId(next.added.id);
-                  }}
-                >
-                  {__("Continue speech", "twilight-of-steel-core")}
-                </Button>
-                <Button
-                  variant="secondary"
-                  isDestructive
-                  onClick={() => {
                     setBubbles(
-                      removeBubble(stageRef.current, bubbles, active.id),
+                      bubbles.map((b) => {
+                        const spec = restyled.get(b.id);
+                        return spec ? { ...b, spec } : b;
+                      }),
                     );
-                    setActiveId(null);
                   }}
-                >
-                  {__("Delete bubble", "twilight-of-steel-core")}
-                </Button>
-              </Flex>
-              <p className="components-base-control__help">
-                {__(
-                  "Continue speech adds a bubble linked to this one, for the same speaker after a pause. Apart, they're joined by a connector; overlapping, their outlines merge.",
-                  "twilight-of-steel-core",
-                )}
-              </p>
-            </PanelBody>
+                />
+                <SelectControl
+                  __next40pxDefaultSize
+                  label={__("Text size", "twilight-of-steel-core")}
+                  value={String(active.size)}
+                  options={TEXT_SIZES}
+                  onChange={(size: string) =>
+                    updateActive({ size: Number(size) })
+                  }
+                />
+                <RangeControl
+                  __next40pxDefaultSize
+                  label={__("Width", "twilight-of-steel-core")}
+                  value={active.width}
+                  min={80}
+                  max={900}
+                  step={10}
+                  onChange={(width?: number) =>
+                    width && updateActive({ width })
+                  }
+                />
+                <Flex justify="flex-start" wrap>
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      const next = continueBubble(
+                        stageRef.current,
+                        bubbles,
+                        active,
+                        stageHeight(aspectRatio),
+                      );
+                      setBubbles(next.bubbles);
+                      setActiveId(next.added.id);
+                    }}
+                  >
+                    {__("Continue speech", "twilight-of-steel-core")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    isDestructive
+                    onClick={() => {
+                      setBubbles(
+                        removeBubble(stageRef.current, bubbles, active.id),
+                      );
+                      setActiveId(null);
+                    }}
+                  >
+                    {__("Delete bubble", "twilight-of-steel-core")}
+                  </Button>
+                </Flex>
+                <p className="components-base-control__help">
+                  {__(
+                    "Continue speech adds a bubble linked to this one, for the same speaker after a pause. Apart, they're joined by a connector; overlapping, their outlines merge.",
+                    "twilight-of-steel-core",
+                  )}
+                </p>
+              </PanelBody>
+              <BubbleFill
+                fill={fillOf(active)}
+                linked={family(bubbles, active).length > 1}
+                onChange={(fill) => setBubbles(setFill(bubbles, active, fill))}
+                onReset={() =>
+                  setBubbles(
+                    setFill(bubbles, active, defaultFill(active.spec.style)),
+                  )
+                }
+              />
+            </>
           )}
         </InspectorControls>
         <figure {...blockProps}>
