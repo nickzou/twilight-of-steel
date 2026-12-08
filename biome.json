@@ -8,6 +8,7 @@
   "files": {
     "includes": [
       "**",
+      "!.claude/skills",
       "!composer.lock",
       "!pnpm-lock.yaml",
       "!pnpm-workspace.yaml",

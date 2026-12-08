@@ -1,12 +1,20 @@
-// Every story is one block. Its args are the block's attributes; its
-// parameters.server.id is the block's name; parameters.server.params may add
-// inner blocks, a parent to render inside, or a sample image. They're posted
-// as JSON to the site's preview endpoint, which answers with the rendered
-// block and the styles it needs.
+// Two kinds of story, both rendered by the local WordPress:
+//
+// Block stories: parameters.server.id is a block's name and the args are its
+// attributes; parameters.server.params may add inner blocks, a parent to
+// render inside, or a sample image. They're posted as JSON to the site's
+// preview endpoint, which answers with the rendered block and the styles it
+// needs.
+//
+// Page stories: parameters.server.params.page is a path on the site, such as
+// /codex/ironhold/. The page is shown as a visitor gets it, through
+// middleware.js's /site proxy.
 
 import type { Preview } from "@storybook/server-webpack5";
 
 type Params = {
+  /** A page of the site to show, by its path. */
+  page?: string;
   /** Inner blocks, as block markup. */
   inner?: string;
   /** Markup around the block, with <!-- story --> where the block goes. */
@@ -14,6 +22,25 @@ type Params = {
   /** Use the newest image in the site's media library (Panel's `id`). */
   sampleImage?: boolean;
 };
+
+type Context = {
+  args: Record<string, unknown>;
+  parameters: { server?: { params?: Params } };
+};
+
+const failure = (message: string) => `<pre>${message}</pre>`;
+
+// A page story shows the page itself, in a frame filling the story, so it
+// has its own <body> (WordPress puts the page's padding and classes there)
+// and runs its own scripts. The frame is as wide as the story, so the
+// toolbar's viewport sizes reach the page's own media queries.
+async function fetchPage(path: string): Promise<string> {
+  const response = await fetch(`/site${path}`, { method: "HEAD" });
+  if (!response.ok) {
+    return failure(`${response.status} ${response.statusText}: ${path}`);
+  }
+  return `<iframe src="/site${path}" title="${path}" style="display: block; width: 100%; height: 100vh; border: 0"></iframe>`;
+}
 
 const preview: Preview = {
   parameters: {
@@ -23,16 +50,18 @@ const preview: Preview = {
         url: string,
         block: string,
         _params: unknown,
-        context: {
-          args: Record<string, unknown>;
-          parameters: { server?: { params?: Params } };
-        },
+        context: Context,
       ) => {
+        const { page, ...params } = context.parameters.server?.params ?? {};
+        if (page) {
+          return fetchPage(page);
+        }
+
         const response = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            ...context.parameters.server?.params,
+            ...params,
             block,
             // The args as they are: the renderer's own request would send
             // objects (a panel's bubbles) flattened into query strings.
@@ -41,7 +70,7 @@ const preview: Preview = {
         });
         if (response.headers.get("Content-Type")?.includes("json")) {
           const error = await response.json();
-          return `<pre>${error.message ?? response.statusText}</pre>`;
+          return failure(error.message ?? response.statusText);
         }
         return response.text();
       },

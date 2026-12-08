@@ -25,6 +25,21 @@ for (const icon of icons) {
   );
 }
 
+// Bodoni Moda, the headings' typeface (theme.json): its optical-size files,
+// which carry the weight axis too, so large headings get the finer display cut.
+for (const subset of ["latin", "latin-ext"]) {
+  for (const style of ["normal", "italic"]) {
+    copyFileSync(
+      `node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-${subset}-opsz-${style}.woff2`,
+      `${theme}/fonts/bodoni-moda-${subset}-opsz-${style}.woff2`,
+    );
+  }
+}
+copyFileSync(
+  "node_modules/@fontsource-variable/bodoni-moda/LICENSE",
+  `${theme}/fonts/bodoni-moda-LICENSE.txt`,
+);
+
 // comical-js, for drawing speech bubbles in the editor. Loaded as its own
 // script, not bundled into the Panel block: see inc/comic-blocks.php.
 mkdirSync(`${plugin}/js/vendor`, { recursive: true });
