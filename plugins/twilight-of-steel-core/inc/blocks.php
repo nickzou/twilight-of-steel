@@ -24,7 +24,9 @@ add_filter('block_type_metadata', function (array $metadata): array {
         return $metadata;
     }
 
-    $files = glob(dirname($metadata['file']) . '/*.{css,php}', GLOB_BRACE) ?: [];
+    // Two globs, not GLOB_BRACE: Alpine's PHP (the wordpress:cli image) lacks it.
+    $dir = dirname($metadata['file']);
+    $files = [...(glob("{$dir}/*.css") ?: []), ...(glob("{$dir}/*.php") ?: [])];
     $metadata['version'] = substr(md5(implode('', array_map('md5_file', $files))), 0, 12);
 
     return $metadata;
