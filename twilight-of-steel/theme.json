@@ -12,33 +12,48 @@
       "palette": [
         {
           "slug": "base",
-          "name": "Marble",
-          "color": "#E9ECEF"
+          "name": "Chart paper",
+          "color": "#EEF1F5"
+        },
+        {
+          "slug": "surface",
+          "name": "White",
+          "color": "#FFFFFF"
         },
         {
           "slug": "contrast",
-          "name": "Admiralty",
-          "color": "#14213A"
+          "name": "Ink",
+          "color": "#141B3A"
         },
         {
-          "slug": "accent",
-          "name": "Signal",
-          "color": "#2C6189"
+          "slug": "graphite",
+          "name": "Graphite",
+          "color": "#333C55"
         },
         {
           "slug": "slate",
           "name": "Slate",
-          "color": "#5E6B7A"
+          "color": "#556079"
         },
         {
-          "slug": "pewter",
-          "name": "Pewter",
-          "color": "#8E9AA8"
+          "slug": "accent",
+          "name": "Display",
+          "color": "#0B6E8A"
         },
         {
-          "slug": "brass",
-          "name": "Brass",
-          "color": "#B08A4E"
+          "slug": "lapis",
+          "name": "Lapis",
+          "color": "#2C4A8A"
+        },
+        {
+          "slug": "amber",
+          "name": "Amber",
+          "color": "#9A4F0C"
+        },
+        {
+          "slug": "violet",
+          "name": "Violet",
+          "color": "#5B4BB0"
         }
       ],
       "defaultPalette": false,
@@ -168,7 +183,7 @@
   "styles": {
     "color": {
       "background": "var(--wp--preset--color--base)",
-      "text": "var(--wp--preset--color--contrast)"
+      "text": "var(--wp--preset--color--graphite)"
     },
     "typography": {
       "fontFamily": "var(--wp--preset--font-family--firjar)",
@@ -185,7 +200,7 @@
     "elements": {
       "link": {
         "color": {
-          "text": "var(--wp--preset--color--accent)"
+          "text": "var(--wp--preset--color--lapis)"
         },
         "typography": {
           "textDecoration": "underline"
@@ -201,6 +216,9 @@
           "fontFamily": "var(--wp--preset--font-family--bodoni-moda)",
           "fontWeight": "500",
           "lineHeight": "1.15"
+        },
+        "color": {
+          "text": "var(--wp--preset--color--contrast)"
         }
       },
       "h1": {
@@ -223,7 +241,7 @@
       "button": {
         "color": {
           "background": "var(--wp--preset--color--contrast)",
-          "text": "var(--wp--preset--color--base)"
+          "text": "var(--wp--preset--color--surface)"
         },
         "border": {
           "radius": "0"
@@ -241,7 +259,7 @@
       },
       "core/post-date": {
         "color": {
-          "text": "var(--wp--preset--color--slate)"
+          "text": "var(--wp--preset--color--accent)"
         }
       }
     }
