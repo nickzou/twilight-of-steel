@@ -13,3 +13,6 @@
 
 # Local environment
 /.env
+
+# Storybook: `storybook build` output.
+/storybook-static/

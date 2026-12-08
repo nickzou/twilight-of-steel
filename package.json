@@ -9,10 +9,14 @@
     "typecheck": "tsc",
     "build": "wp-scripts build --webpack-src-dir=plugins/twilight-of-steel-core/src --output-path=plugins/twilight-of-steel-core/build --blocks-manifest",
     "start": "wp-scripts start --webpack-src-dir=plugins/twilight-of-steel-core/src --output-path=plugins/twilight-of-steel-core/build --blocks-manifest",
-    "postinstall": "node scripts/vendor.js"
+    "postinstall": "node scripts/vendor.js",
+    "storybook": "storybook dev --port 6006 --no-open"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
+    "@storybook/addon-a11y": "11.0.2",
+    "@storybook/addon-webpack5-compiler-swc": "4.0.6",
+    "@storybook/server-webpack5": "11.0.2",
     "@types/d3-delaunay": "6.0.4",
     "@types/d3-drag": "3.0.7",
     "@types/d3-selection": "3.0.13",
@@ -31,6 +35,7 @@
     "d3-drag": "3.0.1",
     "d3-selection": "3.0.1",
     "d3-zoom": "3.0.1",
+    "storybook": "11.0.2",
     "typescript": "7.0.2"
   },
   "packageManager": "pnpm@12.18.0",

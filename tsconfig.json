@@ -11,5 +11,9 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["plugins/twilight-of-steel-core/src"]
+  "include": [
+    "plugins/twilight-of-steel-core/src",
+    ".storybook/main.ts",
+    ".storybook/preview.ts"
+  ]
 }
