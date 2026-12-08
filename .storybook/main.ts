@@ -9,7 +9,10 @@ import type { StorybookConfig } from "@storybook/server-webpack5";
 
 const config: StorybookConfig = {
   framework: "@storybook/server-webpack5",
-  stories: ["../plugins/twilight-of-steel-core/src/blocks/**/*.stories.ts"],
+  stories: [
+    "../plugins/twilight-of-steel-core/src/blocks/**/*.stories.ts",
+    "../stories/*.stories.ts",
+  ],
   // SWC compiles the TypeScript stories.
   addons: ["@storybook/addon-webpack5-compiler-swc", "@storybook/addon-a11y"],
   core: { disableTelemetry: true },
