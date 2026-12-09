@@ -39,6 +39,10 @@
       "type": "string",
       "default": ""
     },
+    "lettering": {
+      "type": "string",
+      "default": ""
+    },
     "borderWidth": {
       "type": "number",
       "default": 3
