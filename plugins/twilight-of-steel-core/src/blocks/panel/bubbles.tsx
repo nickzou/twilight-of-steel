@@ -85,6 +85,76 @@ function loadBubbleFont(stage: HTMLElement): Promise<unknown> {
   );
 }
 
+// Bump when a change to the bubbles' CSS (padding, line height) changes how
+// much room text takes, so saved outlines are redrawn to fit.
+const LETTERING_VERSION = 1;
+
+// What the outlines were measured with: the lettering's font and how the
+// bubbles lay it out. Saved with the outlines; a panel whose outlines were
+// measured with other lettering has them redrawn (see BubbleStage).
+export function letteringOf(stage: HTMLElement): string {
+  const bubble = stage.querySelector(".twilight-bubble") ?? stage;
+  return `${getComputedStyle(bubble).fontFamily}; v${LETTERING_VERSION}`;
+}
+
+// comical-js draws each bubble's outline asynchronously, then the tails once
+// every outline is in place. Resolves when it has, or after two seconds.
+function outlinesDrawn(stage: HTMLElement): Promise<void> {
+  const { Comical } = comical(stage);
+  const ready = () => {
+    const data = Comical.activeContainers.get(stage) as
+      | {
+          batchInitializing?: boolean;
+          bubbleList: { outline?: unknown }[];
+        }
+      | undefined;
+    return (
+      !data ||
+      (!data.batchInitializing &&
+        data.bubbleList.every((bubble) => bubble.outline !== undefined))
+    );
+  };
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const check = () => {
+      if (ready() || Date.now() - started > 2000) {
+        requestAnimationFrame(() => resolve());
+      } else {
+        setTimeout(check, 20);
+      }
+    };
+    check();
+  });
+}
+
+// Redraws one panel's outlines without selecting it, and returns them. One
+// panel at a time: comical-js draws in a shared paper.js scope.
+let redrawing: Promise<unknown> = Promise.resolve();
+function redrawOutlines(stage: HTMLElement): Promise<string | null> {
+  const run = async () => {
+    await loadBubbleFont(stage);
+    const { Comical } = comical(stage);
+    // Gone, or being edited (and exported) meanwhile.
+    if (!stage.isConnected || Comical.activeContainers.has(stage)) return null;
+    Comical.convertBubbleJsonToCanvas(stage);
+    try {
+      await outlinesDrawn(stage);
+      // Selecting another panel stops every drawing, this one too: try
+      // again next time the chapter is opened, rather than save nothing.
+      if (!Comical.activeContainers.has(stage)) return null;
+      return exportOutlines(stage);
+    } finally {
+      if (Comical.activeContainers.has(stage))
+        Comical.convertCanvasToSvgImg(stage);
+      for (const svg of stage.querySelectorAll("svg.comical-generated"))
+        svg.remove();
+    }
+  };
+  const result = redrawing.then(run, run);
+  redrawing = result.catch(() => null);
+  return result;
+}
+
 // The outlines as a standalone SVG for the site, scaled to the panel by CSS.
 // Without the comical-generated class, so comical-js never mistakes a saved
 // drawing for one of its own.
@@ -335,10 +405,12 @@ type StageProps = {
   bubbles: PanelBubble[];
   aspectRatio: string;
   outlines: string;
+  // What the outlines were measured with (letteringOf).
+  lettering: string;
   isEditing: boolean;
   activeId: string | null;
   onChangeBubbles: (bubbles: PanelBubble[]) => void;
-  onChangeOutlines: (svg: string) => void;
+  onChangeOutlines: (svg: string, lettering: string) => void;
   onActivate: (id: string | null) => void;
 };
 
@@ -347,6 +419,7 @@ export function BubbleStage({
   bubbles,
   aspectRatio,
   outlines,
+  lettering,
   isEditing,
   activeId,
   onChangeBubbles,
@@ -393,6 +466,24 @@ export function BubbleStage({
     if (outlinesRef.current)
       outlinesRef.current.innerHTML = isEditing ? "" : outlines;
   }, [outlines, isEditing]);
+
+  // Outlines measured with other lettering (an older font, say) no longer
+  // fit their text: redraw them when the chapter is opened, so saving it
+  // brings the site up to date.
+  const hasBubbles = bubbles.length > 0;
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (isEditing || !hasBubbles || !stage) return;
+    if (lettering === letteringOf(stage)) return;
+    let cancelled = false;
+    redrawOutlines(stage).then((svg) => {
+      if (!cancelled && svg !== null)
+        latest.current.onChangeOutlines(svg, letteringOf(stage));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lettering, isEditing, hasBubbles, stageRef]);
 
   // comical-js runs while the panel is selected. It sizes each outline to its
   // bubble's text, so it waits for the lettering font (assets/css/bubble-font.css):
@@ -443,7 +534,10 @@ export function BubbleStage({
 
     return () => {
       observer.disconnect();
-      latest.current.onChangeOutlines(exportOutlines(stage));
+      latest.current.onChangeOutlines(
+        exportOutlines(stage),
+        letteringOf(stage),
+      );
       Comical.setActiveBubbleListener(undefined);
       Comical.stopEditing();
       // stopEditing leaves its own SVG in the stage; the saved copy is shown instead.
@@ -475,7 +569,10 @@ export function BubbleStage({
     const timer = setTimeout(() => {
       const stage = stageRef.current;
       if (stage && comical(stage).Comical.activeContainers.has(stage)) {
-        latest.current.onChangeOutlines(exportOutlines(stage));
+        latest.current.onChangeOutlines(
+          exportOutlines(stage),
+          letteringOf(stage),
+        );
       }
     }, 400);
     return () => clearTimeout(timer);

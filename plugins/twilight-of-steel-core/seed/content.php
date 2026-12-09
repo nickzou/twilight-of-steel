@@ -7,7 +7,8 @@
 //   {id:codex:<slug>} {url:codex:<slug>}  a Codex entry
 
 // One comic panel. $bubble adds the sample speech bubble, whose outline
-// (seed/speech-bubble.svg) was drawn by comical-js for a 4/3 panel.
+// (seed/speech-bubble.svg) was drawn by comical-js for a 4/3 panel, around
+// the first chapter's line in Anime Ace.
 $panel = function (string $image, int $span, string $aspect = '4/3', ?string $bubble = null): string {
     $attrs = [
         'id' => "{id:image:{$image}}",
@@ -23,7 +24,7 @@ $panel = function (string $image, int $span, string $aspect = '4/3', ?string $bu
             'id' => 'seed0001',
             'text' => $bubble,
             'x' => 311,
-            'y' => 112,
+            'y' => 60,
             'width' => 280,
             'size' => 28,
             'spec' => [
@@ -31,13 +32,16 @@ $panel = function (string $image, int $span, string $aspect = '4/3', ?string $bu
                 'style' => 'speech',
                 'level' => 1,
                 'tails' => [[
-                    'tipX' => 440, 'tipY' => 344,
-                    'midpointX' => 444.9471387283237, 'midpointY' => 288.5148737010926,
+                    'tipX' => 440, 'tipY' => 420,
+                    'midpointX' => 446, 'midpointY' => 366,
                     'autoCurve' => true,
                 ]],
             ],
         ]];
         $attrs['outlines'] = trim(file_get_contents(__DIR__ . '/speech-bubble.svg'));
+        // What the outline was measured with (letteringOf in bubbles.tsx). If
+        // the lettering changes, the editor redraws it when the chapter opens.
+        $attrs['lettering'] = '"Anime Ace", "Comic Sans MS", cursive; v1';
     }
 
     return '<!-- wp:twilight/panel ' . serialize_block_attributes($attrs) . ' /-->';

@@ -72,6 +72,7 @@ type Attributes = Look & {
   aspectRatio: string;
   bubbles: PanelBubble[];
   outlines: string;
+  lettering: string;
   mobile: MobileLook;
 };
 
@@ -257,7 +258,8 @@ function BubbleFill({
 
 registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
   edit: ({ attributes, setAttributes, isSelected, clientId }) => {
-    const { id, url, alt, aspectRatio, bubbles, outlines } = attributes;
+    const { id, url, alt, aspectRatio, bubbles, outlines, lettering } =
+      attributes;
     // An empty object comes back from the server as an empty array.
     const mobile: MobileLook = Array.isArray(attributes.mobile)
       ? {}
@@ -729,13 +731,16 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
             bubbles={bubbles}
             aspectRatio={aspectRatio}
             outlines={outlines}
+            lettering={lettering}
             isEditing={isSelected}
             activeId={activeId}
             onChangeBubbles={setBubbles}
-            onChangeOutlines={(svg) => {
-              if (svg === outlines) return;
-              markNotPersistent();
-              setAttributes({ outlines: svg });
+            onChangeOutlines={(svg, measuredWith) => {
+              if (svg === outlines && measuredWith === lettering) return;
+              // Outlines redrawn for new lettering are a change of their
+              // own, to be saved; otherwise they follow a bubble change.
+              if (measuredWith === lettering) markNotPersistent();
+              setAttributes({ outlines: svg, lettering: measuredWith });
             }}
             onActivate={setActiveId}
           />
