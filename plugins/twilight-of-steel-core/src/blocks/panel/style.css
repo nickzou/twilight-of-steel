@@ -82,11 +82,35 @@
   container-type: inline-size;
 }
 
+/* Bubbles can hang over the panel's edge (bubbles.tsx), so nothing here
+   clips them; the outline drawing is inset to match how far past the panel
+   it reaches (render.php). */
 .twilight-bubbles,
 .twilight-bubbles__outlines {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+}
+
+/* A bubble hanging over a panel at the edge of the screen is cut off there,
+   rather than scroll the page sideways (on phones, where pages run edge to
+   edge, that's any panel's outer edge). Clipped on the block theme's
+   full-width wrapper: on <body> it would pass to the viewport as hidden,
+   which some phones ignore. clip, unlike hidden, leaves sticky headers
+   working. */
+.wp-site-blocks:has(.wp-block-twilight-panel.has-overhang) {
+  overflow-x: clip;
+}
+
+/* A panel with bubbles over its edge sits above its neighbours, unless a
+   layer is set for it. */
+.wp-block-twilight-panel.has-overhang {
+  z-index: var(--twilight-d-layer, 1);
+}
+
+@media (width <= 480px) {
+  .wp-block-twilight-panel.has-overhang {
+    z-index: var(--twilight-m-layer, var(--twilight-d-layer, 1));
+  }
 }
 
 .twilight-bubbles__outlines {

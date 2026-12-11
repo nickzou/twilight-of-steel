@@ -72,6 +72,8 @@ type Attributes = Look & {
   aspectRatio: string;
   bubbles: PanelBubble[];
   outlines: string;
+  lettering: string;
+  overhang: boolean;
   mobile: MobileLook;
 };
 
@@ -257,7 +259,16 @@ function BubbleFill({
 
 registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
   edit: ({ attributes, setAttributes, isSelected, clientId }) => {
-    const { id, url, alt, aspectRatio, bubbles, outlines } = attributes;
+    const {
+      id,
+      url,
+      alt,
+      aspectRatio,
+      bubbles,
+      outlines,
+      lettering,
+      overhang,
+    } = attributes;
     // An empty object comes back from the server as an empty array.
     const mobile: MobileLook = Array.isArray(attributes.mobile)
       ? {}
@@ -335,6 +346,9 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
         : label;
 
     const blockProps = useBlockProps({
+      // Bubbles that hang over the edge stay above the neighbouring panels;
+      // while it's being edited, any bubble might.
+      className: overhang || isSelected ? "has-overhang" : undefined,
       style: {
         aspectRatio,
         ...lookVars(desktop, "d"),
@@ -729,13 +743,21 @@ registerBlockType<Attributes>(metadata as BlockConfiguration<Attributes>, {
             bubbles={bubbles}
             aspectRatio={aspectRatio}
             outlines={outlines}
+            lettering={lettering}
             isEditing={isSelected}
             activeId={activeId}
             onChangeBubbles={setBubbles}
-            onChangeOutlines={(svg) => {
-              if (svg === outlines) return;
-              markNotPersistent();
-              setAttributes({ outlines: svg });
+            onChangeDrawing={(drawing) => {
+              if (
+                drawing.outlines === outlines &&
+                drawing.lettering === lettering &&
+                drawing.overhang === overhang
+              )
+                return;
+              // Outlines redrawn for new lettering are a change of their
+              // own, to be saved; otherwise they follow a bubble change.
+              if (drawing.lettering === lettering) markNotPersistent();
+              setAttributes(drawing);
             }}
             onActivate={setActiveId}
           />

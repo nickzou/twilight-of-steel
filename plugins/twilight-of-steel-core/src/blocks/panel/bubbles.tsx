@@ -58,10 +58,74 @@ const comical = (element: Element): ComicalJS => {
   return view.ComicalJS;
 };
 
+// Bubbles can hang over the panel's edge, by up to half their size and
+// STAGE_MARGIN units at most. comical-js only draws inside its container,
+// so the stage reaches that far past the panel on every side. Bubble
+// positions and tails are stored relative to the panel; on the stage they're
+// STAGE_MARGIN further in.
+export const STAGE_MARGIN = 200;
+
+// How far a bubble may hang over the edge, on each axis.
+const overhangLimit = (size: number) => Math.min(size / 2, STAGE_MARGIN);
+
+// Tail points moved by a distance on both axes. Rounded, so moving them
+// onto the stage and back gives the same numbers.
+function shiftTails(spec: BubbleSpec, by: number): BubbleSpec {
+  const move = (value: number) => Math.round((value + by) * 1000) / 1000;
+  return {
+    ...spec,
+    tails: (spec.tails ?? []).map((tail) => ({
+      ...tail,
+      tipX: move(tail.tipX),
+      tipY: move(tail.tipY),
+      midpointX: move(tail.midpointX),
+      midpointY: move(tail.midpointY),
+    })),
+  };
+}
+
 // comical-js keeps the spec in a data-bubble attribute, as JSON with
-// backticks for quotes.
+// backticks for quotes. Its tails are in stage coordinates.
 const specAttribute = (spec: BubbleSpec): string =>
-  JSON.stringify(spec).replace(/"/g, "`");
+  JSON.stringify(shiftTails(spec, STAGE_MARGIN)).replace(/"/g, "`");
+
+// A bubble's spec as comical-js has it, with its tails back relative to the
+// panel.
+const specOf = (element: HTMLElement): BubbleSpec =>
+  shiftTails(comical(element).Bubble.getBubbleSpec(element), -STAGE_MARGIN);
+
+// The inset for a saved outline drawing, so it lines up with the panel. Its
+// viewBox says how far past the panel it reaches; drawings from before
+// bubbles could hang over the edge stop at the panel. render.php does the
+// same.
+export function outlinesInset(svg: string, aspectRatio: string): string {
+  const width = Number(/viewBox="0 0 ([\d.]+)/i.exec(svg)?.[1] ?? STAGE_WIDTH);
+  const margin = Math.max(0, (width - STAGE_WIDTH) / 2);
+  if (!margin) return "0";
+  const percent = (of: number) => `${-((margin / of) * 100).toFixed(3)}%`;
+  return `${percent(stageHeight(aspectRatio))} ${percent(STAGE_WIDTH)}`;
+}
+
+// Whether anything drawn on the stage (a bubble or a tail) reaches past the
+// panel, so the panel has to sit above its neighbours.
+function overhangs(stage: HTMLElement, height: number): boolean {
+  const outside = (x: number, y: number) =>
+    x < 0 || y < 0 || x > STAGE_WIDTH || y > height;
+  for (const element of stage.querySelectorAll<HTMLElement>("[data-bubble]")) {
+    const left = element.offsetLeft - STAGE_MARGIN;
+    const top = element.offsetTop - STAGE_MARGIN;
+    if (
+      outside(left, top) ||
+      outside(left + element.offsetWidth, top + element.offsetHeight)
+    ) {
+      return true;
+    }
+    for (const tail of specOf(element).tails ?? []) {
+      if (outside(tail.tipX, tail.tipY)) return true;
+    }
+  }
+  return false;
+}
 
 const bubbleElement = (
   stage: HTMLElement | null,
@@ -84,6 +148,93 @@ function loadBubbleFont(stage: HTMLElement): Promise<unknown> {
     ),
   );
 }
+
+// Bump when a change to the bubbles' CSS (padding, line height) changes how
+// much room text takes, so saved outlines are redrawn to fit.
+const LETTERING_VERSION = 1;
+
+// What the outlines were measured with: the lettering's font and how the
+// bubbles lay it out. Saved with the outlines; a panel whose outlines were
+// measured with other lettering has them redrawn (see BubbleStage).
+export function letteringOf(stage: HTMLElement): string {
+  const bubble = stage.querySelector(".twilight-bubble") ?? stage;
+  return `${getComputedStyle(bubble).fontFamily}; v${LETTERING_VERSION}`;
+}
+
+// comical-js draws each bubble's outline asynchronously, then the tails once
+// every outline is in place. Resolves when it has, or after two seconds.
+function outlinesDrawn(stage: HTMLElement): Promise<void> {
+  const { Comical } = comical(stage);
+  const ready = () => {
+    const data = Comical.activeContainers.get(stage) as
+      | {
+          batchInitializing?: boolean;
+          bubbleList: { outline?: unknown }[];
+        }
+      | undefined;
+    return (
+      !data ||
+      (!data.batchInitializing &&
+        data.bubbleList.every((bubble) => bubble.outline !== undefined))
+    );
+  };
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const check = () => {
+      if (ready() || Date.now() - started > 2000) {
+        requestAnimationFrame(() => resolve());
+      } else {
+        setTimeout(check, 20);
+      }
+    };
+    check();
+  });
+}
+
+// Redraws one panel's outlines without selecting it, and returns them. One
+// panel at a time: comical-js draws in a shared paper.js scope.
+let redrawing: Promise<unknown> = Promise.resolve();
+function redrawOutlines(
+  stage: HTMLElement,
+  height: number,
+): Promise<Drawing | null> {
+  const run = async () => {
+    await loadBubbleFont(stage);
+    const { Comical } = comical(stage);
+    // Gone, or being edited (and exported) meanwhile.
+    if (!stage.isConnected || Comical.activeContainers.has(stage)) return null;
+    Comical.convertBubbleJsonToCanvas(stage);
+    try {
+      await outlinesDrawn(stage);
+      // Selecting another panel stops every drawing, this one too: try
+      // again next time the chapter is opened, rather than save nothing.
+      if (!Comical.activeContainers.has(stage)) return null;
+      return drawingOf(stage, height);
+    } finally {
+      if (Comical.activeContainers.has(stage))
+        Comical.convertCanvasToSvgImg(stage);
+      for (const svg of stage.querySelectorAll("svg.comical-generated"))
+        svg.remove();
+    }
+  };
+  const result = redrawing.then(run, run);
+  redrawing = result.catch(() => null);
+  return result;
+}
+
+// What's saved of the drawing: the outlines, what they were measured with,
+// and whether they reach past the panel.
+export type Drawing = {
+  outlines: string;
+  lettering: string;
+  overhang: boolean;
+};
+
+const drawingOf = (stage: HTMLElement, height: number): Drawing => ({
+  outlines: exportOutlines(stage),
+  lettering: letteringOf(stage),
+  overhang: overhangs(stage, height),
+});
 
 // The outlines as a standalone SVG for the site, scaled to the panel by CSS.
 // Without the comical-generated class, so comical-js never mistakes a saved
@@ -327,7 +478,7 @@ export function restyle(
   if (!element) return { ...bubble.spec, style };
   const { Bubble } = comical(element);
   new Bubble(element).mergeWithNewBubbleProps({ style });
-  return Bubble.getBubbleSpec(element);
+  return specOf(element);
 }
 
 type StageProps = {
@@ -335,10 +486,12 @@ type StageProps = {
   bubbles: PanelBubble[];
   aspectRatio: string;
   outlines: string;
+  // What the outlines were measured with (letteringOf).
+  lettering: string;
   isEditing: boolean;
   activeId: string | null;
   onChangeBubbles: (bubbles: PanelBubble[]) => void;
-  onChangeOutlines: (svg: string) => void;
+  onChangeDrawing: (drawing: Drawing) => void;
   onActivate: (id: string | null) => void;
 };
 
@@ -347,10 +500,11 @@ export function BubbleStage({
   bubbles,
   aspectRatio,
   outlines,
+  lettering,
   isEditing,
   activeId,
   onChangeBubbles,
-  onChangeOutlines,
+  onChangeDrawing,
   onActivate,
 }: StageProps) {
   const [scale, setScale] = useState(1);
@@ -362,10 +516,10 @@ export function BubbleStage({
   const latest = useRef({
     bubbles,
     onChangeBubbles,
-    onChangeOutlines,
+    onChangeDrawing,
     onActivate,
   });
-  latest.current = { bubbles, onChangeBubbles, onChangeOutlines, onActivate };
+  latest.current = { bubbles, onChangeBubbles, onChangeDrawing, onActivate };
 
   // Every change to the bubbles goes through here, which keeps
   // latest.current.bubbles up to date at once, not only on the next render.
@@ -394,6 +548,23 @@ export function BubbleStage({
       outlinesRef.current.innerHTML = isEditing ? "" : outlines;
   }, [outlines, isEditing]);
 
+  // Outlines measured with other lettering (an older font, say) no longer
+  // fit their text: redraw them when the chapter is opened, so saving it
+  // brings the site up to date.
+  const hasBubbles = bubbles.length > 0;
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (isEditing || !hasBubbles || !stage) return;
+    if (lettering === letteringOf(stage)) return;
+    let cancelled = false;
+    redrawOutlines(stage, height).then((drawing) => {
+      if (!cancelled && drawing) latest.current.onChangeDrawing(drawing);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lettering, isEditing, hasBubbles, stageRef, height]);
+
   // comical-js runs while the panel is selected. It sizes each outline to its
   // bubble's text, so it waits for the lettering font (assets/css/bubble-font.css):
   // measured in a fallback font, the outlines wouldn't fit on the site.
@@ -414,7 +585,7 @@ export function BubbleStage({
 
   // Starts comical-js on the stage; returns a function that stops it.
   function startComical(stage: HTMLDivElement): () => void {
-    const { Comical, Bubble } = comical(stage);
+    const { Comical } = comical(stage);
     Comical.startEditing([stage]);
     Comical.setActiveBubbleListener((element) =>
       latest.current.onActivate(element?.dataset.bubbleId ?? null),
@@ -428,7 +599,7 @@ export function BubbleStage({
       const next = current.map((bubble) => {
         const element = bubbleElement(stage, bubble.id);
         if (!element) return bubble;
-        const spec = Bubble.getBubbleSpec(element);
+        const spec = specOf(element);
         if (JSON.stringify(spec) === JSON.stringify(bubble.spec)) return bubble;
         changed = true;
         return { ...bubble, spec };
@@ -443,7 +614,7 @@ export function BubbleStage({
 
     return () => {
       observer.disconnect();
-      latest.current.onChangeOutlines(exportOutlines(stage));
+      latest.current.onChangeDrawing(drawingOf(stage, height));
       Comical.setActiveBubbleListener(undefined);
       Comical.stopEditing();
       // stopEditing leaves its own SVG in the stage; the saved copy is shown instead.
@@ -475,7 +646,7 @@ export function BubbleStage({
     const timer = setTimeout(() => {
       const stage = stageRef.current;
       if (stage && comical(stage).Comical.activeContainers.has(stage)) {
-        latest.current.onChangeOutlines(exportOutlines(stage));
+        latest.current.onChangeDrawing(drawingOf(stage, height));
       }
     }, 400);
     return () => clearTimeout(timer);
@@ -513,18 +684,17 @@ export function BubbleStage({
     const move = (e: PointerEvent) => {
       const x = start.bubbleX + (e.clientX - start.x) / scale;
       const y = start.bubbleY + (e.clientY - start.y) / scale;
+      const clamp = (value: number, size: number, room: number) => {
+        const over = overhangLimit(size);
+        return Math.round(Math.max(-over, Math.min(room - size + over, value)));
+      };
       changeBubbles(
         latest.current.bubbles.map((b) =>
           b.id === bubble.id
             ? {
                 ...b,
-                x: Math.round(Math.max(0, Math.min(STAGE_WIDTH - b.width, x))),
-                y: Math.round(
-                  Math.max(
-                    0,
-                    Math.min(height - (element?.offsetHeight ?? 0), y),
-                  ),
-                ),
+                x: clamp(x, b.width, STAGE_WIDTH),
+                y: clamp(y, element?.offsetHeight ?? 0, height),
               }
             : b,
         ),
@@ -542,11 +712,21 @@ export function BubbleStage({
 
   return (
     <>
-      <div className="twilight-bubbles__outlines" ref={outlinesRef} />
+      <div
+        className="twilight-bubbles__outlines"
+        ref={outlinesRef}
+        style={{
+          inset: isEditing ? 0 : outlinesInset(outlines, aspectRatio),
+        }}
+      />
       <div
         ref={stageRef}
         className={`twilight-bubbles__stage${isEditing ? " is-editing" : ""}`}
-        style={{ width: STAGE_WIDTH, height, transform: `scale(${scale})` }}
+        style={{
+          width: STAGE_WIDTH + 2 * STAGE_MARGIN,
+          height: height + 2 * STAGE_MARGIN,
+          transform: `scale(${scale}) translate(${-STAGE_MARGIN}px, ${-STAGE_MARGIN}px)`,
+        }}
       >
         {bubbles.map((bubble) => (
           <div
@@ -555,8 +735,8 @@ export function BubbleStage({
             data-bubble={specAttribute(bubble.spec)}
             data-bubble-id={bubble.id}
             style={{
-              left: bubble.x,
-              top: bubble.y,
+              left: bubble.x + STAGE_MARGIN,
+              top: bubble.y + STAGE_MARGIN,
               width: bubble.width,
               fontSize: bubble.size,
             }}

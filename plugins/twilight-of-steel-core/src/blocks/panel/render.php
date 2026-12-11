@@ -111,17 +111,31 @@ $look_vars = function (array $look, string $prefix): string {
     return implode('; ', $vars);
 };
 
+// Bubbles may hang over the panel's edge (bubbles.tsx). The outline drawing
+// then reaches past the panel, by as much as its viewBox is wider than the
+// stage, and the panel sits above its neighbours so they don't cover it.
+$outlines = $bubbles ? twilight_sanitize_bubble_outlines($attributes['outlines'] ?? '') : '';
+$outlines_inset = '0';
+if (preg_match('/viewBox="0 0 ([\d.]+)/i', $outlines, $viewbox) && (float) $viewbox[1] > 1000) {
+    $margin = ((float) $viewbox[1] - 1000) / 2;
+    $outlines_inset = sprintf('-%s -%s', $percent($margin, $stage_height), $percent($margin, 1000));
+}
+
 $look_keys = ['borderWidth', 'borderColor', 'borderGradient', 'borderAlign', 'offsetX', 'offsetY', 'layer', 'focalPoint'];
 $styles = array_filter([
     "aspect-ratio: {$aspect}",
     $look_vars(array_intersect_key($attributes, array_flip($look_keys)), 'd'),
     $look_vars(array_intersect_key((array) ($attributes['mobile'] ?? []), array_flip($look_keys)), 'm'),
 ]);
-$wrapper = ['style' => implode('; ', $styles)];
+$wrapper = array_filter([
+    'style' => implode('; ', $styles),
+    'class' => $bubbles && !empty($attributes['overhang']) ? 'has-overhang' : '',
+]);
 
 echo twilight_view('blocks.panel', [
     'wrapper' => get_block_wrapper_attributes($wrapper),
     'image' => $image,
     'bubbles' => $bubbles,
-    'outlines' => $bubbles ? twilight_sanitize_bubble_outlines($attributes['outlines'] ?? '') : '',
+    'outlines' => $outlines,
+    'outlinesInset' => $outlines_inset,
 ]);

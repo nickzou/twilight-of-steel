@@ -39,6 +39,14 @@
       "type": "string",
       "default": ""
     },
+    "lettering": {
+      "type": "string",
+      "default": ""
+    },
+    "overhang": {
+      "type": "boolean",
+      "default": false
+    },
     "borderWidth": {
       "type": "number",
       "default": 3
