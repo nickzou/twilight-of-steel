@@ -69,6 +69,7 @@ ol.wp-block-twilight-timeline {
 
 .wp-site-blocks > footer {
   margin-block-start: 5rem;
+  background: var(--wp--preset--color--surface);
   border-block-start: var(--twilight-display-line);
 }
 
@@ -89,35 +90,6 @@ ol.wp-block-twilight-timeline {
   max-width: var(--wp--style--global--wide-size);
   margin-inline: auto;
   padding-inline: var(--wp--style--root--padding-left, 1.5rem);
-}
-
-/* The footer's site name, set like an inscription. The header sets its own
-   (the plugin's site header block). */
-.site-footer .wp-block-site-title {
-  margin: 0;
-  color: var(--wp--preset--color--contrast);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-}
-
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.5rem;
-  padding-block: 2.5rem;
-}
-
-.site-footer > * {
-  margin: 0;
-}
-
-.site-footer .wp-block-site-tagline {
-  color: var(--wp--preset--color--slate);
-  font-size: var(--wp--preset--font-size--small);
 }
 
 /* Sections within an entry or post start well clear of what's above. */
