@@ -5,8 +5,9 @@
 // Icon component (src/icons/Icon.tsx) draws from too, so both halves of the
 // site show the same icons.
 //
-// For the theme and for Blade views: twilight_icon('play'), or in a view
-// @icon('play'). Without a label the icon is decorative and hidden from
+// From PHP: twilight_icon('play'), or in a Blade view @icon('play'). The
+// theme goes through its own twilight_theme_icon(), which copes with this
+// plugin being off. Without a label the icon is decorative and hidden from
 // screen readers, so the text beside it has to carry its meaning; give a
 // label when an icon stands alone. Size is in pixels; CSS can override it.
 

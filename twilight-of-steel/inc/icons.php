@@ -1,11 +1,9 @@
 <?php
 
-// The design system's icons come from the core plugin: twilight_icon('name')
-// (its inc/icons.php). Plugins load before the theme, so this stand-in only
-// runs without the plugin, and leaves the icons out rather than failing.
-if (!function_exists('twilight_icon')) {
-    function twilight_icon(string $name, ?string $label = null, int $size = 16): string
-    {
-        return '';
-    }
+// The design system's icons come from the core plugin (its inc/icons.php,
+// twilight_icon()). Without the plugin the icons are left out, rather than
+// the page failing on an undefined function.
+function twilight_theme_icon(string $name, ?string $label = null, int $size = 16): string
+{
+    return function_exists('twilight_icon') ? twilight_icon($name, $label, $size) : '';
 }
