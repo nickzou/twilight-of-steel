@@ -13,7 +13,6 @@
       "!pnpm-lock.yaml",
       "!pnpm-workspace.yaml",
       "!**/vendor",
-      "!twilight-of-steel/assets/icons",
       "!plugins/twilight-of-steel-core/seed/speech-bubble.svg"
     ]
   },

@@ -19,6 +19,8 @@ function twilight_view(string $view, array $data = []): string
         $blade = new BladeOne(dirname(__DIR__) . '/views', $cache, BladeOne::MODE_AUTO);
         // Fail like any PHP error, rather than printing the error into the page.
         $blade->throwOnError = true;
+        // @icon('play'), or @icon('close', 'Close menu', 20): see inc/icons.php.
+        $blade->directive('icon', fn (string $arguments) => "<?php echo twilight_icon({$arguments}); ?>");
     }
 
     return $blade->run($view, $data);
