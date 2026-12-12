@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/site-footer",
+  "title": "Site footer",
+  "category": "theme",
+  "icon": "align-wide",
+  "description": "The bottom of every page: a copyright line with the site's name and tagline, and a row of links.",
+  "keywords": ["footer", "copyright", "links"],
+  "textdomain": "twilight-of-steel-core",
+  "allowedBlocks": ["core/navigation"],
+  "attributes": {},
+  "supports": {
+    "html": false,
+    "multiple": false,
+    "reusable": false
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}
