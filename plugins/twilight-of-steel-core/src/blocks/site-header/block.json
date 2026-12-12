@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/site-header",
+  "title": "Site header",
+  "category": "theme",
+  "icon": "align-wide",
+  "description": "The top of every page: the site's name and tagline, its menu and a button. On narrow screens the menu folds behind a Menu button.",
+  "keywords": ["header", "navigation", "menu"],
+  "textdomain": "twilight-of-steel-core",
+  "allowedBlocks": ["core/navigation", "core/buttons"],
+  "attributes": {},
+  "supports": {
+    "html": false,
+    "multiple": false,
+    "reusable": false
+  },
+  "editorScript": "file:./index.js",
+  "viewScript": "file:./view.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}
