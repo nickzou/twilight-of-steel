@@ -1,5 +1,6 @@
 // On narrow screens (style.css) the header's menu folds behind its Menu
-// button. Escape closes it again, as does widening the window past the fold.
+// button and drops down over the page. Escape or a click outside the header
+// closes it again, as does widening the window past the fold.
 
 for (const header of document.querySelectorAll<HTMLElement>(
   ".wp-block-twilight-site-header",
@@ -24,6 +25,9 @@ for (const header of document.querySelectorAll<HTMLElement>(
       setOpen(false);
       toggle.focus();
     }
+  });
+  document.addEventListener("click", (event) => {
+    if (!header.contains(event.target as Node)) setOpen(false);
   });
   matchMedia("(width > 1080px)").addEventListener("change", (wide) => {
     if (wide.matches) setOpen(false);

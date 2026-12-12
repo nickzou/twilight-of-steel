@@ -2,8 +2,15 @@
  * The site header, as a ship's display would label itself: a diamond mark,
  * the name in tracked capitals and the tagline as a small readout, then the
  * menu and one cut-cornered button. Below 1080px the menu folds behind a
- * Menu button (view.ts) and opens as a list under the header.
+ * Menu button (view.ts) and drops down over the page as a list.
  */
+
+/* The page header the block sits in: what the dropdown hangs from, and
+   above the page it drops over. */
+.wp-block-template-part:has(> .wp-block-twilight-site-header) {
+  position: relative;
+  z-index: 10;
+}
 .wp-block-twilight-site-header {
   --site-header-cut: polygon(
     6px 0,
@@ -170,20 +177,26 @@
   }
 }
 
-/* Folded: the menu opens as a list across the full width, under a rule. */
+/* Folded: the menu drops down over the page as a panel the header's full
+   width, its links lined up with the page's edge. */
 @media (width <= 1080px) {
   .is-collapsible .site-header__menu {
     display: none;
   }
 
   .is-collapsible.is-open .site-header__menu {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    flex-basis: 100%;
-    padding-block-start: 0.5rem;
+    padding: 0.5rem var(--wp--style--root--padding-right, 1.5rem) 1.5rem
+      var(--wp--style--root--padding-left, 1.5rem);
+    background: var(--wp--preset--color--surface);
     border-block-start: var(--twilight-line);
+    border-block-end: 1px solid var(--wp--preset--color--slate);
   }
 
   .is-collapsible.is-open .wp-block-navigation,
@@ -208,7 +221,16 @@
   }
 }
 
+/* Phones: a slimmer header, and the name a full-height tap target. */
 @media (width <= 560px) {
+  .wp-block-twilight-site-header {
+    padding-block: 0.75rem;
+  }
+
+  .site-header__brand {
+    min-height: 44px;
+  }
+
   .site-header__label {
     display: none;
   }
