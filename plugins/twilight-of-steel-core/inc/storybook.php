@@ -4,6 +4,8 @@
 // this endpoint for each story's HTML: POST /wp-json/twilight/v1/preview with
 // a block's name and attributes, and it answers with the block rendered by its
 // real render.php and Blade view, preceded by the styles the page would load.
+// Or, for things that aren't blocks (the icons), a Blade view from
+// views/storybook/ with the story's args as its data.
 //
 // Local sites only: it renders any block for anyone, without logging in.
 
@@ -17,7 +19,9 @@ add_action('rest_api_init', function () {
         'permission_callback' => '__return_true',
         'args' => [
             // The block to render, such as twilight/panel.
-            'block' => ['type' => 'string', 'required' => true],
+            'block' => ['type' => 'string', 'default' => ''],
+            // Or a view to render, such as storybook.icons.
+            'view' => ['type' => 'string', 'default' => ''],
             'attributes' => ['type' => 'object', 'default' => []],
             // Inner blocks, as block markup: an event's description, say.
             'inner' => ['type' => 'string', 'default' => ''],
@@ -34,8 +38,13 @@ add_action('rest_api_init', function () {
 
 function twilight_storybook_preview(WP_REST_Request $request): WP_REST_Response
 {
+    $view = $request['view'];
+    if ($view !== '' && !preg_match('/^storybook\.[a-z-]+$/', $view)) {
+        return new WP_REST_Response(sprintf('<p>No story view called %s.</p>', esc_html($view)), 404);
+    }
+
     $name = $request['block'];
-    if (!WP_Block_Type_Registry::get_instance()->is_registered($name)) {
+    if ($view === '' && !WP_Block_Type_Registry::get_instance()->is_registered($name)) {
         return new WP_REST_Response(sprintf('<p>No block called %s.</p>', esc_html($name)), 404);
     }
 
@@ -63,7 +72,7 @@ function twilight_storybook_preview(WP_REST_Request $request): WP_REST_Response
     // the editor wants; a page loads only what it renders.
     remove_action('enqueue_block_assets', 'wp_enqueue_registered_block_scripts_and_styles');
     do_action('wp_enqueue_scripts');
-    $html = do_blocks($markup);
+    $html = $view !== '' ? twilight_view($view, $request['attributes']) : do_blocks($markup);
     wp_enqueue_stored_styles();
 
     ob_start();

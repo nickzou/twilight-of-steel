@@ -48,12 +48,12 @@ add_filter('render_block_core/post-content', function (string $content): string 
             esc_url($previous ? get_permalink($previous) . '#page-last' : ''),
             esc_url($next ? get_permalink($next) : ''),
             $content,
-            twilight_icon('chevron-left'),
+            twilight_theme_icon('chevron-left'),
             esc_html__('Previous', 'twilight-of-steel'),
             /* translators: 1: current page number, 2: number of pages. Kept as JavaScript template placeholders. */
             esc_attr(sprintf(__('Page %1$s of %2$s', 'twilight-of-steel'), '${current + 1}', '${pages.length}')),
             esc_html__('Next', 'twilight-of-steel'),
-            twilight_icon('chevron-right')
+            twilight_theme_icon('chevron-right')
         );
     }
 

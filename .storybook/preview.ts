@@ -1,10 +1,14 @@
-// Two kinds of story, both rendered by the local WordPress:
+// Three kinds of story, all rendered by the local WordPress:
 //
 // Block stories: parameters.server.id is a block's name and the args are its
 // attributes; parameters.server.params may add inner blocks, a parent to
 // render inside, or a sample image. They're posted as JSON to the site's
 // preview endpoint, which answers with the rendered block and the styles it
 // needs.
+//
+// View stories: parameters.server.params.view names a Blade view in the
+// plugin's views/storybook/, which the same endpoint renders with the args
+// as its data. For things that aren't blocks, such as the icons.
 //
 // Page stories: parameters.server.params.page is a path on the site, such as
 // /codex/ironhold/. The page is shown as a visitor gets it, through
@@ -15,6 +19,11 @@ import type { Preview } from "@storybook/server-webpack5";
 type Params = {
   /** A page of the site to show, by its path. */
   page?: string;
+  /**
+   * A view from the plugin's views/storybook/, rendered with the args as its
+   * data, for things that aren't blocks (the icons).
+   */
+  view?: string;
   /** Inner blocks, as block markup. */
   inner?: string;
   /** Markup around the block, with <!-- story --> where the block goes. */

@@ -1,25 +1,9 @@
 <?php
 
-// Lucide icons (assets/icons, copied from lucide-static by scripts/vendor.js),
-// printed inline so they take the text colour. Decorative: hidden from screen
-// readers, so the text beside an icon has to carry its meaning.
-function twilight_icon(string $name): string
+// The design system's icons come from the core plugin (its inc/icons.php,
+// twilight_icon()). Without the plugin the icons are left out, rather than
+// the page failing on an undefined function.
+function twilight_theme_icon(string $name, ?string $label = null, int $size = 16): string
 {
-    static $cache = [];
-
-    if (!isset($cache[$name])) {
-        $svg = file_get_contents(get_theme_file_path("assets/icons/{$name}.svg"));
-        if ($svg === false) {
-            return '';
-        }
-
-        // Drop the licence comment; the licence ships in assets/icons/LICENSE.
-        $html = new WP_HTML_Tag_Processor(preg_replace('/<!--.*?-->/s', '', $svg));
-        $html->next_tag('svg');
-        $html->set_attribute('aria-hidden', 'true');
-        $html->set_attribute('focusable', 'false');
-        $cache[$name] = trim($html->get_updated_html());
-    }
-
-    return $cache[$name];
+    return function_exists('twilight_icon') ? twilight_icon($name, $label, $size) : '';
 }

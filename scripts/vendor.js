@@ -7,23 +7,11 @@ import { copyFileSync, mkdirSync } from "node:fs";
 const theme = "twilight-of-steel/assets";
 const plugin = "plugins/twilight-of-steel-core/assets";
 
-// Lucide icons the theme uses, by name (https://lucide.dev/icons).
-const icons = ["chevron-down", "chevron-left", "chevron-right"];
-
 mkdirSync(`${theme}/js/vendor`, { recursive: true });
 copyFileSync(
   "node_modules/alpinejs/dist/cdn.min.js",
   `${theme}/js/vendor/alpine.min.js`,
 );
-
-mkdirSync(`${theme}/icons`, { recursive: true });
-copyFileSync("node_modules/lucide-static/LICENSE", `${theme}/icons/LICENSE`);
-for (const icon of icons) {
-  copyFileSync(
-    `node_modules/lucide-static/icons/${icon}.svg`,
-    `${theme}/icons/${icon}.svg`,
-  );
-}
 
 // Bodoni Moda, the headings' typeface (theme.json): its optical-size files,
 // which carry the weight axis too, so large headings get the finer display cut.
