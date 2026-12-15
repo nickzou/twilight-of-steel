@@ -5,7 +5,7 @@
  * history of the future, told on chart paper: Firjar throughout, heavy and
  * tracked for names and headings, Roman numerals for what comes in order,
  * quotations set large. Wherever it
- * shows facts (a timeline, a record, a chart) the ship's instruments show
+ * shows facts (a record, a chart) the ship's instruments show
  * through: a faint plotting grid inside corner brackets, labelled in Firjar's
  * wide cut, drawn in the display's teal. Amber marks what matters now; violet
  * marks factions. Every corner is square.
@@ -53,11 +53,10 @@ body {
 
 /*
  * An instrument panel: white, gridded, with corner brackets in the display's
- * teal. Used for the timeline and the Codex picture, and offered as the
- * Instrument style for groups and images (inc/block-styles.php).
+ * teal. Used for the Codex picture, and offered as the Instrument style for
+ * groups and images (inc/block-styles.php).
  */
-.is-style-instrument,
-ol.wp-block-twilight-timeline {
+.is-style-instrument {
   padding: 1.25rem 1.5rem;
   background: var(--twilight-instrument);
 }
@@ -168,8 +167,9 @@ ol.wp-block-twilight-timeline {
   color: inherit;
 }
 
-/* A Codex timeline (src/blocks/timeline in the core plugin), on an
-   instrument panel. The block styles its own spine, markers and text. */
+/* A Codex timeline (src/blocks/timeline in the core plugin) sits on the page
+   as the design system draws it; the block styles its own spine, markers and
+   text. Wrap it in an Instrument group to put it on a panel. */
 .wp-block-twilight-timeline {
   margin-block: 2rem;
 }
