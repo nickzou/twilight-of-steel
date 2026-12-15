@@ -7,7 +7,12 @@ function twilight_asset_version(string $file): int
 }
 
 add_action('wp_enqueue_scripts', function () {
-    foreach (['assets/css/main.css'] as $file) {
+    $files = ['assets/css/main.css'];
+    if (is_singular('post')) {
+        $files[] = 'assets/css/post.css';
+    }
+
+    foreach ($files as $file) {
         wp_enqueue_style(
             'twilight-of-steel-' . basename($file, '.css'),
             get_theme_file_uri($file),

@@ -234,6 +234,8 @@ return [
         [
             'title' => 'Welcome to Twilight of Steel',
             'category' => 'News',
+            'excerpt' => 'A comic, an encyclopedia of its world, and a log of how both get made.',
+            'tags' => ['Site'],
             'days_ago' => 30,
             'image' => 'reaches',
             'content' => fn () => $paragraphs(
@@ -244,6 +246,8 @@ return [
         [
             'title' => 'Building a comic reader',
             'category' => 'Devlog',
+            'excerpt' => 'Why the comic is built from panels and real text, not a stack of finished images.',
+            'tags' => ['Comics', 'Site'],
             'days_ago' => 14,
             'image' => 'panel-wide',
             'content' => fn () => $paragraphs(
@@ -254,6 +258,8 @@ return [
         [
             'title' => 'Volume 2 begins',
             'category' => 'News',
+            'excerpt' => 'The story moves north, to the gates of Ironhold.',
+            'tags' => ['Comics'],
             'days_ago' => 2,
             'image' => 'cover-volume-2',
             'content' => fn () => $paragraphs(

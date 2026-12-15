@@ -119,6 +119,8 @@ WP_CLI::add_command('twilight seed', function (array $args, array $assoc_args) {
             'post_type' => 'post',
             'post_title' => $post['title'],
             'post_content' => twilight_seed_tokens($post['content'](), $ids),
+            'post_excerpt' => $post['excerpt'] ?? '',
+            'tags_input' => $post['tags'] ?? [],
             'post_date_gmt' => $date,
             'post_date' => get_date_from_gmt($date),
             'post_category' => [twilight_seed_term($post['category'], 'category')],
