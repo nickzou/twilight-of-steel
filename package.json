@@ -8,7 +8,8 @@
     "fix": "biome check --write .",
     "typecheck": "tsc",
     "build": "wp-scripts build --webpack-src-dir=plugins/twilight-of-steel-core/src --output-path=plugins/twilight-of-steel-core/build --blocks-manifest",
-    "start": "wp-scripts start --webpack-src-dir=plugins/twilight-of-steel-core/src --output-path=plugins/twilight-of-steel-core/build --blocks-manifest",
+    "start": "docker compose up -d && pnpm watch",
+    "watch": "wp-scripts start --webpack-src-dir=plugins/twilight-of-steel-core/src --output-path=plugins/twilight-of-steel-core/build --blocks-manifest",
     "postinstall": "node scripts/vendor.js",
     "storybook": "storybook dev --port 6006 --no-open"
   },
