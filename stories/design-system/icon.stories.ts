@@ -17,7 +17,7 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-  title: "Design System/Icons",
+  title: "Design System/Icons/Icon",
   parameters: {
     server: { id: "icons", params: { view: "storybook.icons" } },
   },

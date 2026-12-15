@@ -13,8 +13,9 @@ const config: StorybookConfig = {
     "../plugins/twilight-of-steel-core/src/blocks/**/*.stories.ts",
     "../stories/**/*.stories.ts",
   ],
-  // The design system's sections in its own order: foundations, then
-  // component groups. The rest alphabetically.
+  // The design system's sections in its own order: the token sections, then
+  // the component groups, each component in the order of its cards. The rest
+  // alphabetically.
   storySorts: [
     {
       order: [
@@ -27,12 +28,19 @@ const config: StorybookConfig = {
           "Chamfer",
           "Shadow",
           "Containers",
+          ["Panel"],
           "Actions",
+          ["Button"],
           "Telemetry",
+          ["Readout", "Gauge"],
           "Status",
+          ["StatusTag", "Alert"],
           "Inputs",
+          ["Toggle", "Input"],
           "Navigation",
+          ["Tabs"],
           "Visualization",
+          ["Radar", "Timeline"],
           "Icons",
         ],
         "Blocks",
