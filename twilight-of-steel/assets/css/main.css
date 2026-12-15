@@ -2,8 +2,9 @@
 
 /*
  * The look: a chronicle with the bridge's instruments. The site reads like a
- * history of the future, told on chart paper: Bodoni for names and headings,
- * Roman numerals for what comes in order, quotations set large. Wherever it
+ * history of the future, told on chart paper: Firjar throughout, heavy and
+ * tracked for names and headings, Roman numerals for what comes in order,
+ * quotations set large. Wherever it
  * shows facts (a timeline, a record, a chart) the ship's instruments show
  * through: a faint plotting grid inside corner brackets, labelled in Firjar's
  * wide cut, drawn in the display's teal. Amber marks what matters now; violet
@@ -103,20 +104,20 @@ ol.wp-block-twilight-timeline {
   text-underline-offset: 0.12em;
 }
 
-/* Quotations set large in the display face's italic, attributed plainly. */
+/* Quotations set large behind a teal rule, attributed plainly. */
 .wp-block-quote {
   margin-block: 2.5rem;
   margin-inline: 0;
-  padding: 0;
+  padding: 0 0 0 1.25rem;
   border: 0;
+  border-inline-start: 3px solid var(--wp--preset--color--accent);
 }
 
 .wp-block-quote p {
   color: var(--wp--preset--color--contrast);
-  font-family: var(--wp--preset--font-family--bodoni-moda);
-  font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
-  font-style: italic;
-  line-height: 1.3;
+  font-size: clamp(1.375rem, 1.125rem + 1vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .wp-block-quote cite {
@@ -202,9 +203,9 @@ ol.wp-block-twilight-timeline {
 
 .timeline-title {
   color: var(--wp--preset--color--contrast);
-  font-family: var(--wp--preset--font-family--bodoni-moda);
   font-size: var(--wp--preset--font-size--large);
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .timeline-title a {
@@ -742,7 +743,7 @@ main > .comic-reader {
 /*
  * What comes in order is numbered like the volumes of a history: a title's
  * volumes (on its page, in the order set for them) and its chapters, in
- * Bodoni Roman numerals. /comics/ lists separate titles, so stays unnumbered.
+ * Roman numerals. /comics/ lists separate titles, so stays unnumbered.
  */
 .comic-series-hero ~ .comic-covers .wp-block-term-template,
 .comic-chapters .wp-block-post-template {
@@ -759,7 +760,8 @@ main > .comic-reader {
   content: counter(twilight-volume, upper-roman);
   display: block;
   color: var(--wp--preset--color--lapis);
-  font-family: var(--wp--preset--font-family--bodoni-moda);
   font-size: 1.5rem;
+  font-weight: 600;
+  font-stretch: 115%;
   line-height: 1.2;
 }
