@@ -7,12 +7,28 @@
 // the site's /codex/ironhold/. Links in pages that name the site's address
 // are made relative, so their fonts and images come through here too.
 //
-// The site is at http://localhost:8080 (compose.yaml's WP_PORT); set
-// WORDPRESS_URL if it's somewhere else.
+// The site is on localhost at WP_PORT, read from .env as compose.yaml does
+// (8080 without one); set WORDPRESS_URL if it's somewhere else.
 
+import { readFileSync } from "node:fs";
 import { Readable } from "node:stream";
+import { parseEnv } from "node:util";
 
-const site = new URL(process.env.WORDPRESS_URL ?? "http://localhost:8080");
+function wpPort() {
+  if (process.env.WP_PORT) return process.env.WP_PORT;
+  try {
+    const env = parseEnv(
+      readFileSync(new URL("../.env", import.meta.url), "utf8"),
+    );
+    return env.WP_PORT || "8080";
+  } catch {
+    return "8080";
+  }
+}
+
+const site = new URL(
+  process.env.WORDPRESS_URL ?? `http://localhost:${wpPort()}`,
+);
 
 // The site's address as it appears in pages: plain, and escaped in JSON.
 const addresses = [site.origin, site.origin.replaceAll("/", "\\/")];
