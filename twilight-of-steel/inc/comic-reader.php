@@ -40,9 +40,9 @@ add_filter('render_block_core/post-content', function (string $content): string 
             '<div class="comic-reader" x-data="comicReader" data-previous="%s" data-next="%s" :class="paged && \'is-paged\'" @keydown.window="key($event)">
               <div class="comic-reader__pages" @click="tap($event)" @pointerdown="swipeStart($event)" @pointerup="swipeEnd($event)" @dragstart.prevent>%s</div>
               <div class="comic-reader__controls" x-show="paged" x-cloak>
-                <button type="button" @click="previous()" :disabled="!hasPrevious">%s<span>%s</span></button>
+                <button type="button" class="orb-btn orb-btn-sm" @click="previous()" :disabled="!hasPrevious"><span class="orb-btn-face">%s<span>%s</span></span></button>
                 <span class="comic-reader__count" aria-live="polite" x-text="`%s`"></span>
-                <button type="button" @click="next()" :disabled="!hasNext"><span>%s</span>%s</button>
+                <button type="button" class="orb-btn orb-btn-sm" @click="next()" :disabled="!hasNext"><span class="orb-btn-face"><span>%s</span>%s</span></button>
               </div>
             </div>',
             esc_url($previous ? get_permalink($previous) . '#page-last' : ''),

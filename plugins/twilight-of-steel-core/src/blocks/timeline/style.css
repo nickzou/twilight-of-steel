@@ -6,8 +6,8 @@
  * Loaded on the site and in the editor, so both look the same.
  */
 .timeline {
-  --timeline-signal: var(--wp--preset--color--accent, currentColor);
-  --timeline-ink: var(--wp--preset--color--contrast, currentColor);
+  --timeline-signal: var(--wp--preset--color--cyan, currentColor);
+  --timeline-ink: var(--wp--preset--color--ink, currentColor);
   /* The diamond's square before it's turned: 0.75rem corner to corner. */
   --timeline-marker: 0.5rem;
   margin-inline: 0;
@@ -28,7 +28,7 @@
   inset-block: 1rem -0.25rem;
   inset-inline-start: calc(0.375rem - 0.5px);
   border-inline-start: 1px solid
-    color-mix(in srgb, var(--timeline-ink) 45%, transparent);
+    var(--wp--preset--color--line-strong, currentColor);
 }
 
 /* last-of-type, not last-child: in the editor the add-event button comes last. */
@@ -56,11 +56,7 @@
 .timeline-date {
   margin: 0;
   color: var(--timeline-signal);
-  font:
-    500 0.6875rem / 1rem ui-monospace,
-    "SF Mono",
-    Menlo,
-    monospace;
+  font: 500 0.6875rem / 1rem var(--wp--preset--font-family--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
