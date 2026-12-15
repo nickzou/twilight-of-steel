@@ -8,7 +8,9 @@
 //
 // View stories: parameters.server.params.view names a Blade view in the
 // plugin's views/storybook/, which the same endpoint renders with the args
-// as its data. For things that aren't blocks, such as the icons.
+// as its data. For things that aren't blocks: the design system's sections
+// (stories/design-system/), one story each, sorted in the design system's
+// order (main.ts).
 //
 // Page stories: parameters.server.params.page is a path on the site, such as
 // /codex/ironhold/. The page is shown as a visitor gets it, through
@@ -21,7 +23,7 @@ type Params = {
   page?: string;
   /**
    * A view from the plugin's views/storybook/, rendered with the args as its
-   * data, for things that aren't blocks (the icons).
+   * data, for things that aren't blocks (the design system's sections).
    */
   view?: string;
   /** Inner blocks, as block markup. */

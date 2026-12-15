@@ -3,13 +3,13 @@
   $name = $name ?? '';
   $size = (int) ($size ?? 16);
   $label = $label ?? '';
-  $color = sanitize_key($color ?? 'contrast');
+  $color = sanitize_key($color ?? 'ink');
 @endphp
 <style>
   .icons-story {
     color: var(--wp--preset--color--{{ $color }});
-    font-family: var(--wp--preset--font-family--firjar);
-    font-size: var(--wp--preset--font-size--small);
+    font-family: var(--wp--preset--font-family--display);
+    font-size: var(--wp--preset--font-size--body);
   }
   .icons-story ul {
     display: grid;
@@ -24,11 +24,11 @@
     justify-items: center;
     gap: 0.75rem;
     padding: 1.25rem 0.5rem 1rem;
-    background: var(--wp--preset--color--surface);
-    border: 1px solid color-mix(in srgb, var(--wp--preset--color--slate) 25%, transparent);
+    background: var(--wp--preset--color--bg-200);
+    border: 1px solid color-mix(in srgb, var(--wp--preset--color--ink-muted) 25%, transparent);
   }
   .icons-story code {
-    color: var(--wp--preset--color--slate);
+    color: var(--wp--preset--color--ink-muted);
   }
 </style>
 <div class="icons-story">

@@ -4,7 +4,7 @@
 // .storybook/preview.ts for how a story is rendered.
 
 import type { Meta, StoryObj } from "@storybook/server-webpack5";
-import icons from "../plugins/twilight-of-steel-core/src/icons/icons.json";
+import icons from "../../plugins/twilight-of-steel-core/src/icons/icons.json";
 
 type Args = {
   /** An icon by name; leave empty for all of them. */
@@ -17,18 +17,18 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-  title: "Icons",
+  title: "Design System/Icons",
   parameters: {
     server: { id: "icons", params: { view: "storybook.icons" } },
   },
-  args: { name: "", size: 16, label: "", color: "contrast" },
+  args: { name: "", size: 16, label: "", color: "ink" },
   argTypes: {
     name: { control: "select", options: ["", ...Object.keys(icons)] },
     size: { control: { type: "range", min: 12, max: 48, step: 4 } },
     label: { control: "text" },
     color: {
       control: "select",
-      options: ["contrast", "graphite", "slate", "accent", "lapis", "amber"],
+      options: ["ink", "ink-muted", "cyan", "amber", "red", "green"],
     },
   },
 };
@@ -42,5 +42,5 @@ export const All: Story = {};
 export const AllLarge: Story = { args: { size: 24 } };
 
 export const Single: Story = {
-  args: { name: "broadcast", size: 24, label: "RSS feed", color: "accent" },
+  args: { name: "broadcast", size: 24, label: "RSS feed", color: "cyan" },
 };
