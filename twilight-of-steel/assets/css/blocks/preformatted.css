@@ -1,0 +1,8 @@
+/* core/preformatted: text as typed, on the panel face behind a hairline.
+   Mono at the data size (theme.json). */
+.wp-block-preformatted {
+  padding: var(--wp--preset--spacing--4);
+  overflow-x: auto;
+  border-inline-start: 1px solid var(--wp--preset--color--line-strong);
+  background: var(--wp--preset--color--bg-200);
+}

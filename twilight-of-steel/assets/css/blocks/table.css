@@ -1,0 +1,46 @@
+/* core/table: a readout table. Hairlines between rows and none between
+   columns; the head in labels over a stronger line. */
+.wp-block-table table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-block-table :is(th, td) {
+  padding: var(--wp--preset--spacing--2) var(--wp--preset--spacing--3);
+  border: 0;
+  border-block-end: 1px solid var(--wp--preset--color--line);
+  text-align: start;
+}
+
+.wp-block-table thead {
+  border: 0;
+}
+
+.wp-block-table th {
+  color: var(--wp--preset--color--ink-muted);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wp-block-table thead th {
+  border-block-end-color: var(--wp--preset--color--line-strong);
+}
+
+.wp-block-table tfoot {
+  border: 0;
+}
+
+.wp-block-table tfoot td {
+  border-block: 1px solid var(--wp--preset--color--line-strong);
+  font-weight: 600;
+}
+
+/* Stripes: the panel face behind every other row. */
+.wp-block-table.is-style-stripes {
+  border: 0;
+}
+
+.wp-block-table.is-style-stripes tbody tr:nth-child(odd) {
+  background: var(--wp--preset--color--bg-200);
+}

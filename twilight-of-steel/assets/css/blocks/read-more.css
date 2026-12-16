@@ -1,0 +1,7 @@
+/* core/read-more: a label. */
+.wp-block-read-more {
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+}

@@ -10,7 +10,8 @@
 // plugin's views/storybook/, which the same endpoint renders with the args
 // as its data. For things that aren't blocks: the design system's sections
 // (stories/design-system/), one story each, sorted in the design system's
-// order (main.ts).
+// order (main.ts); and samples of WordPress's core blocks
+// (stories/core-blocks.stories.ts).
 //
 // Page stories: parameters.server.params.page is a path on the site, such as
 // /codex/ironhold/. The page is shown as a visitor gets it, through

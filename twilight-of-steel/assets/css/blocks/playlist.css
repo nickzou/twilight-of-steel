@@ -1,0 +1,18 @@
+/* core/playlist: the player in ink and cyan; the track list between
+   hairlines, numbers and lengths in mono. */
+.wp-block-playlist .waveform-player {
+  --wfp-accent: var(--wp--preset--color--cyan);
+  --wfp-button-color: var(--wp--preset--color--ink);
+  --wfp-text-color: var(--wp--preset--color--ink);
+  --wfp-text-secondary-color: var(--wp--preset--color--ink-muted);
+  --wfp-btn-radius: 0;
+}
+
+.wp-block-playlist__tracklist {
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-block-playlist__tracklist > li {
+  border-block-start: 1px solid var(--wp--preset--color--line);
+}

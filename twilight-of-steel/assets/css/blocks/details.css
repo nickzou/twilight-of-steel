@@ -1,0 +1,56 @@
+/* core/details: a row between hairlines that opens. The marker turns from
+   right to down, in cyan. */
+.wp-block-details {
+  border-block: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-details + .wp-block-details {
+  margin-block-start: -1px;
+}
+
+.wp-block-details summary {
+  display: flex;
+  align-items: center;
+  gap: var(--wp--preset--spacing--3);
+  padding-block: var(--wp--preset--spacing--3);
+  font-weight: 600;
+  list-style: none;
+}
+
+.wp-block-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.wp-block-details summary::before {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-block-start: 1.5px solid var(--wp--preset--color--cyan);
+  border-inline-end: 1.5px solid var(--wp--preset--color--cyan);
+  transform: rotate(45deg);
+}
+
+.wp-block-details[open] summary::before {
+  transform: rotate(135deg);
+}
+
+.wp-block-details summary:hover {
+  color: var(--wp--preset--color--cyan);
+}
+
+.wp-block-details summary:focus-visible {
+  outline: 2px solid var(--wp--preset--color--cyan);
+  outline-offset: 2px;
+}
+
+.wp-block-details > :not(summary) {
+  margin-block: 0 var(--wp--preset--spacing--4);
+  padding-inline-start: calc(0.4rem + var(--wp--preset--spacing--3));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wp-block-details summary::before {
+    transition: transform 0.12s;
+  }
+}

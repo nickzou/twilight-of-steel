@@ -1,0 +1,27 @@
+/* core/rss: as latest posts are. */
+.wp-block-rss {
+  padding: 0;
+}
+
+.wp-block-rss__item {
+  padding-block: var(--wp--preset--spacing--3);
+  border-block-start: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-rss__item-title a {
+  color: var(--wp--preset--color--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wp-block-rss__item-title a:hover {
+  color: var(--wp--preset--color--cyan);
+}
+
+.wp-block-rss__item-publish-date,
+.wp-block-rss__item-author {
+  color: var(--wp--preset--color--cyan);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

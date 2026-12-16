@@ -14,7 +14,8 @@ const config: StorybookConfig = {
     "../stories/**/*.stories.ts",
   ],
   // The design system's sections in its own order: the token sections, then
-  // the component groups, each component in the order of its cards. The rest
+  // the component groups, each component in the order of its cards. Then the
+  // blocks, WordPress's own first, in the inserter's order. The rest
   // alphabetically.
   storySorts: [
     {
@@ -44,6 +45,7 @@ const config: StorybookConfig = {
           "Icons",
         ],
         "Blocks",
+        ["Core Blocks", ["Text", "Media", "Design", "Widgets", "Theme"], "*"],
         "Theme",
       ],
     },

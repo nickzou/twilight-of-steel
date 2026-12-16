@@ -1,0 +1,15 @@
+/* core/separator: a hairline in line-strong (theme.json), across the column;
+   the dots style in cyan. */
+.wp-block-separator {
+  border: 0;
+  border-block-start: 1px solid;
+}
+
+.wp-block-separator:not(.is-style-wide, .is-style-dots) {
+  width: auto;
+}
+
+.wp-block-separator.is-style-dots {
+  border: 0;
+  color: var(--wp--preset--color--cyan);
+}

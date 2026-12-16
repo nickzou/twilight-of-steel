@@ -79,7 +79,21 @@ function twilight_storybook_preview(WP_REST_Request $request): WP_REST_Response
     wp_print_font_faces();
     wp_print_styles();
     wp_print_scripts();
+    // Blocks that run on the Interactivity API (Accordion, Tabs) load as
+    // script modules, with their state printed as data.
+    $modules = wp_script_modules();
+    $modules->print_import_map();
+    $modules->print_enqueued_script_modules();
+    $modules->print_script_module_data();
     $head = ob_get_clean();
+
+    // Storybook runs the scripts in a story's HTML again so they take effect,
+    // but not an import map, which the modules need to find
+    // @wordpress/interactivity. A script that adds it does run.
+    $head = preg_replace_callback('#<script[^>]*type="importmap"[^>]*>(.*?)</script>#s', fn (array $m): string => sprintf(
+        '<script>(() => { const map = document.createElement("script"); map.type = "importmap"; map.textContent = %s; document.head.append(map); })();</script>',
+        wp_json_encode($m[1])
+    ), $head);
 
     // Storybook proxies /wp-content and the rest to this site, so links to it
     // work from the Storybook page once they're relative.
@@ -100,3 +114,44 @@ add_filter('rest_pre_serve_request', function (bool $served, WP_HTTP_Response $r
     echo $result->get_data();
     return true;
 }, 10, 3);
+
+// The Core Blocks stories (stories/core-blocks.stories.ts): a sample of each
+// core block in one of the inserter's sections (text, media, design, widgets,
+// theme), rendered as a page would, each as [label, html].
+// views/storybook/core-blocks.json holds the samples as the block editor saved
+// them, with the seed's images as {id:image:<key>} and {url:image:<key>}.
+function twilight_storybook_core_blocks(string $section): array
+{
+    $samples = json_decode(file_get_contents(dirname(__DIR__) . '/views/storybook/core-blocks.json'), true)[$section] ?? [];
+
+    // Theme blocks show the post they're in, as on the post's own page: one
+    // with comments and posts either side, from the seed.
+    $post = get_page_by_path('building-a-comic-reader', OBJECT, 'post') ?: (get_posts(['numberposts' => 1])[0] ?? null);
+    $context = [];
+    if ($post) {
+        $GLOBALS['wp_query'] = $GLOBALS['wp_the_query'] = new WP_Query(['p' => $post->ID]);
+        $GLOBALS['wp_query']->the_post();
+        $context = ['postId' => $post->ID, 'postType' => $post->post_type];
+    }
+
+    return array_map(function (array $sample) use ($context): array {
+        $markup = preg_replace_callback('/\{(id|url):image:([a-z0-9-]+)\}/', function (array $m): string {
+            $image = get_page_by_path($m[2], OBJECT, 'attachment');
+            if (!$image) {
+                return $m[1] === 'id' ? '0' : '';
+            }
+            return $m[1] === 'id' ? (string) $image->ID : wp_get_attachment_url($image->ID);
+        }, $sample['markup']);
+
+        // As the_content would: embeds before the blocks, shortcodes after.
+        $markup = $GLOBALS['wp_embed']->autoembed($markup);
+        $html = '';
+        foreach (parse_blocks($markup) as $block) {
+            // As render_block() does, with the post as context.
+            $block = apply_filters('render_block_data', $block, $block, null);
+            $html .= (new WP_Block($block, apply_filters('render_block_context', $context, $block, null)))->render();
+        }
+
+        return [$sample['label'], do_shortcode($html)];
+    }, $samples);
+}

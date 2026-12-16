@@ -1,0 +1,4 @@
+/* core/media-text: the picture's corners cut, as a panel's. */
+.wp-block-media-text__media img {
+  clip-path: var(--twilight-cut-lg);
+}

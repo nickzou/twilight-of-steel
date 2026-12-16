@@ -1,0 +1,328 @@
+{
+  "text": [
+    {
+      "label": "Paragraph",
+      "markup": "<!-- wp:paragraph -->\n<p>The miners raised a palisade at the mouth of the <a href=\"#\">Ironhold seam</a>, and within a generation the palisade was a wall, and the wall a <strong>city</strong> with its own <em>laws</em>.</p>\n<!-- /wp:paragraph -->"
+    },
+    {
+      "label": "Paragraph, drop cap",
+      "markup": "<!-- wp:paragraph {\"dropCap\":true} -->\n<p class=\"has-drop-cap\">Winter came early that year, and stayed. The passes closed by the first week of autumn, and the hold-families counted their stores and argued over who should eat.</p>\n<!-- /wp:paragraph -->"
+    },
+    {
+      "label": "Heading 1",
+      "markup": "<!-- wp:heading {\"level\":1} -->\n<h1 class=\"wp-block-heading\">The Iron Compact</h1>\n<!-- /wp:heading -->"
+    },
+    {
+      "label": "Heading 2",
+      "markup": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">The first hold</h2>\n<!-- /wp:heading -->"
+    },
+    {
+      "label": "Heading 3",
+      "markup": "<!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">Terms of the oath</h3>\n<!-- /wp:heading -->"
+    },
+    {
+      "label": "Heading 4",
+      "markup": "<!-- wp:heading {\"level\":4} -->\n<h4 class=\"wp-block-heading\">Witnesses</h4>\n<!-- /wp:heading -->"
+    },
+    {
+      "label": "Heading 5",
+      "markup": "<!-- wp:heading {\"level\":5} -->\n<h5 class=\"wp-block-heading\">Signatories</h5>\n<!-- /wp:heading -->"
+    },
+    {
+      "label": "Heading 6",
+      "markup": "<!-- wp:heading {\"level\":6} -->\n<h6 class=\"wp-block-heading\">Seal and date</h6>\n<!-- /wp:heading -->"
+    },
+    {
+      "label": "List",
+      "markup": "<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Iron, sold through one hall</li>\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n<li>Grain, shared in the long winter</li>\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n<li>Knights, raised by each family in turn</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->"
+    },
+    {
+      "label": "List, numbered and nested",
+      "markup": "<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\"><!-- wp:list-item -->\n<li>The hold<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>The seam</li>\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n<li>The palisade</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list --></li>\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n<li>The pass</li>\n<!-- /wp:list-item -->\n\n<!-- wp:list-item -->\n<li>The reaches</li>\n<!-- /wp:list-item --></ol>\n<!-- /wp:list -->"
+    },
+    {
+      "label": "Quote",
+      "markup": "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><!-- wp:paragraph -->\n<p>Forty knights can hold a pass against an army, if the army must come single file and the knights do not mind dying.</p>\n<!-- /wp:paragraph --><cite>Aldric Vane, at the pass</cite></blockquote>\n<!-- /wp:quote -->"
+    },
+    {
+      "label": "Pullquote",
+      "markup": "<!-- wp:pullquote -->\n<figure class=\"wp-block-pullquote\"><blockquote><p>We sell our iron through one hall, and to no one else.</p><cite>The Iron Compact</cite></blockquote></figure>\n<!-- /wp:pullquote -->"
+    },
+    {
+      "label": "Code",
+      "markup": "<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>function twilight_view(string $view, array $data = &#91;]): string\n{\n    return twilight_blade()->run($view, $data);\n}</code></pre>\n<!-- /wp:code -->"
+    },
+    {
+      "label": "Preformatted",
+      "markup": "<!-- wp:preformatted -->\n<pre class=\"wp-block-preformatted\">HOLD      IRON   GRAIN<br>Vane      412    90<br>Ashdown   380    120</pre>\n<!-- /wp:preformatted -->"
+    },
+    {
+      "label": "Details",
+      "markup": "<!-- wp:details -->\n<details class=\"wp-block-details\"><summary>Who signed the Compact?</summary><!-- wp:paragraph -->\n<p>The heads of the seven hold-families, and a witness from the reaches.</p>\n<!-- /wp:paragraph --></details>\n<!-- /wp:details -->"
+    },
+    {
+      "label": "Table",
+      "markup": "<!-- wp:table -->\n<figure class=\"wp-block-table\"><table class=\"has-fixed-layout\"><thead><tr><th>Year</th><th>Hold</th><th>Tons</th></tr></thead><tbody><tr><td>340</td><td>Vane</td><td>412</td></tr><tr><td>341</td><td>Ashdown</td><td>380</td></tr><tr><td>342</td><td>Vane</td><td>455</td></tr></tbody></table><figcaption class=\"wp-element-caption\">Iron sold through the hall, by year</figcaption></figure>\n<!-- /wp:table -->"
+    },
+    {
+      "label": "Poetry",
+      "markup": "<!-- wp:verse -->\n<pre class=\"wp-block-verse\">Iron in the hill and snow upon the pass,<br>forty at the gate, and none of them to last.</pre>\n<!-- /wp:verse -->"
+    },
+    {
+      "label": "Math",
+      "markup": "<!-- wp:math {\"latex\":\"F = ma\"} -->\n<div class=\"wp-block-math\"><math display=\"block\"><semantics><mrow><mi>F</mi><mo>=</mo><mi>m</mi><mi>a</mi></mrow><annotation encoding=\"application/x-tex\">F = ma</annotation></semantics></math></div>\n<!-- /wp:math -->"
+    },
+    {
+      "label": "Classic",
+      "markup": "<p>Text from the classic editor, with <a href=\"#\">a link</a> and <strong>bold</strong> type.</p>"
+    }
+  ],
+  "media": [
+    {
+      "label": "Image, with caption",
+      "markup": "<!-- wp:image {\"id\":{id:image:ironhold},\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{url:image:ironhold}\" alt=\"Ironhold at dusk\" class=\"wp-image-{id:image:ironhold}\"/><figcaption class=\"wp-element-caption\">Ironhold, from the reaches road</figcaption></figure>\n<!-- /wp:image -->"
+    },
+    {
+      "label": "Image, Instrument style",
+      "markup": "<!-- wp:image {\"id\":{id:image:reaches},\"sizeSlug\":\"large\",\"linkDestination\":\"none\",\"className\":\"is-style-instrument\"} -->\n<figure class=\"wp-block-image size-large is-style-instrument\"><img src=\"{url:image:reaches}\" alt=\"The reaches\" class=\"wp-image-{id:image:reaches}\"/></figure>\n<!-- /wp:image -->"
+    },
+    {
+      "label": "Gallery",
+      "markup": "<!-- wp:gallery {\"linkTo\":\"none\"} -->\n<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped\"><!-- wp:image {\"id\":{id:image:ironhold},\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{url:image:ironhold}\" alt=\"ironhold\" class=\"wp-image-{id:image:ironhold}\"/></figure>\n<!-- /wp:image -->\n\n<!-- wp:image {\"id\":{id:image:aldric},\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{url:image:aldric}\" alt=\"aldric\" class=\"wp-image-{id:image:aldric}\"/></figure>\n<!-- /wp:image -->\n\n<!-- wp:image {\"id\":{id:image:compact},\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"{url:image:compact}\" alt=\"compact\" class=\"wp-image-{id:image:compact}\"/></figure>\n<!-- /wp:image --><figcaption class=\"blocks-gallery-caption wp-element-caption\">The three holds</figcaption></figure>\n<!-- /wp:gallery -->"
+    },
+    {
+      "label": "Cover",
+      "markup": "<!-- wp:cover {\"url\":\"{url:image:panel-wide}\",\"id\":{id:image:panel-wide},\"dimRatio\":50,\"overlayColor\":\"ink\",\"minHeight\":320} -->\n<div class=\"wp-block-cover\" style=\"min-height:320px\"><img class=\"wp-block-cover__image-background wp-image-{id:image:panel-wide}\" alt=\"\" src=\"{url:image:panel-wide}\" data-object-fit=\"cover\"/><span aria-hidden=\"true\" class=\"wp-block-cover__background has-ink-background-color has-background-dim\"></span><div class=\"wp-block-cover__inner-container\"><!-- wp:heading -->\n<h2 class=\"wp-block-heading\">The Long Winter</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Year 431, Third Age</p>\n<!-- /wp:paragraph --></div></div>\n<!-- /wp:cover -->"
+    },
+    {
+      "label": "Media & Text",
+      "markup": "<!-- wp:media-text {\"mediaId\":{id:image:aldric},\"mediaType\":\"image\"} -->\n<div class=\"wp-block-media-text is-stacked-on-mobile\"><figure class=\"wp-block-media-text__media\"><img src=\"{url:image:aldric}\" alt=\"Aldric Vane\" class=\"wp-image-{id:image:aldric} size-full\"/></figure><div class=\"wp-block-media-text__content\"><!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">Aldric Vane</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Held the pass with forty knights through the Long Winter.</p>\n<!-- /wp:paragraph --></div></div>\n<!-- /wp:media-text -->"
+    },
+    {
+      "label": "Video",
+      "markup": "<!-- wp:video -->\n<figure class=\"wp-block-video\"><video controls src=\"/wp-content/uploads/sample/sample.mp4\"></video><figcaption class=\"wp-element-caption\">The pass in winter</figcaption></figure>\n<!-- /wp:video -->"
+    },
+    {
+      "label": "Audio",
+      "markup": "<!-- wp:audio -->\n<figure class=\"wp-block-audio\"><audio controls src=\"/wp-content/uploads/sample/sample.mp3\"></audio><figcaption class=\"wp-element-caption\">The hall bell</figcaption></figure>\n<!-- /wp:audio -->"
+    },
+    {
+      "label": "File",
+      "markup": "<!-- wp:file {\"id\":{id:image:compact},\"href\":\"{url:image:compact}\"} -->\n<div class=\"wp-block-file\"><a href=\"{url:image:compact}\">The Iron Compact (scan).jpg</a><a href=\"{url:image:compact}\" class=\"wp-block-file__button wp-element-button\" download>Download</a></div>\n<!-- /wp:file -->"
+    },
+    {
+      "label": "Embed",
+      "markup": "<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=jNQXAC9IVRw\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-4-3 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-4-3 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=jNQXAC9IVRw\n</div><figcaption class=\"wp-element-caption\">An embedded video</figcaption></figure>\n<!-- /wp:embed -->"
+    },
+    {
+      "label": "Icon",
+      "markup": "<!-- wp:icon {\"icon\":\"core/star-filled\"} /-->"
+    },
+    {
+      "label": "Playlist",
+      "markup": "<!-- wp:playlist -->\n<figure class=\"wp-block-playlist\"><ol class=\"wp-block-playlist__tracklist wp-block-playlist__tracklist-show-numbers\"><!-- wp:playlist-track {\"src\":\"/wp-content/uploads/sample/sample.mp3\",\"artist\":\"Ironhold\",\"length\":\"1:12\",\"title\":\"The hall bell\"} /-->\n\n<!-- wp:playlist-track {\"src\":\"/wp-content/uploads/sample/sample.mp3\",\"artist\":\"Ironhold\",\"length\":\"3:40\",\"title\":\"March to the pass\"} /--></ol></figure>\n<!-- /wp:playlist -->"
+    }
+  ],
+  "design": [
+    {
+      "label": "Buttons",
+      "markup": "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button -->\n<div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"#\">Read the comic</a></div>\n<!-- /wp:button -->\n\n<!-- wp:button {\"className\":\"is-style-outline\"} -->\n<div class=\"wp-block-button is-style-outline\"><a class=\"wp-block-button__link wp-element-button\" href=\"#\">All entries</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->"
+    },
+    {
+      "label": "Columns",
+      "markup": "<!-- wp:columns -->\n<div class=\"wp-block-columns\"><!-- wp:column -->\n<div class=\"wp-block-column\"><!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">The hold</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Short text in a column, to show the gap between them.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:column -->\n\n<!-- wp:column -->\n<div class=\"wp-block-column\"><!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">The pass</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Short text in a column, to show the gap between them.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:column -->\n\n<!-- wp:column -->\n<div class=\"wp-block-column\"><!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">The reaches</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Short text in a column, to show the gap between them.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:column --></div>\n<!-- /wp:columns -->"
+    },
+    {
+      "label": "Group, with a background",
+      "markup": "<!-- wp:group {\"style\":{\"spacing\":{\"padding\":{\"top\":\"var:preset|spacing|6\",\"bottom\":\"var:preset|spacing|6\",\"left\":\"var:preset|spacing|6\",\"right\":\"var:preset|spacing|6\"}}},\"backgroundColor\":\"bg-200\",\"layout\":{\"type\":\"constrained\"}} -->\n<div class=\"wp-block-group has-bg-200-background-color has-background\" style=\"padding-top:var(--wp--preset--spacing--6);padding-right:var(--wp--preset--spacing--6);padding-bottom:var(--wp--preset--spacing--6);padding-left:var(--wp--preset--spacing--6)\"><!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">A group</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Blocks grouped on the panel face.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:group -->"
+    },
+    {
+      "label": "Group, Instrument style",
+      "markup": "<!-- wp:group {\"className\":\"is-style-instrument\",\"layout\":{\"type\":\"constrained\"}} -->\n<div class=\"wp-block-group is-style-instrument\"><!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">Instrument</h3>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The theme’s cut-corner panel with its dot grid.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:group -->"
+    },
+    {
+      "label": "Separator",
+      "markup": "<!-- wp:separator -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity\"/>\n<!-- /wp:separator -->"
+    },
+    {
+      "label": "Separator, wide",
+      "markup": "<!-- wp:separator {\"className\":\"is-style-wide\"} -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity is-style-wide\"/>\n<!-- /wp:separator -->"
+    },
+    {
+      "label": "Separator, dots",
+      "markup": "<!-- wp:separator {\"className\":\"is-style-dots\"} -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity is-style-dots\"/>\n<!-- /wp:separator -->"
+    },
+    {
+      "label": "Spacer",
+      "markup": "<!-- wp:spacer {\"height\":\"48px\"} -->\n<div style=\"height:48px\" aria-hidden=\"true\" class=\"wp-block-spacer\"></div>\n<!-- /wp:spacer -->"
+    },
+    {
+      "label": "More",
+      "markup": "<!-- wp:more {\"customText\":\"Continue reading\"} -->\n<!--more Continue reading-->\n<!-- /wp:more -->"
+    },
+    {
+      "label": "Page break",
+      "markup": "<!-- wp:nextpage -->\n<!--nextpage-->\n<!-- /wp:nextpage -->"
+    },
+    {
+      "label": "Accordion",
+      "markup": "<!-- wp:accordion -->\n<div role=\"group\" class=\"wp-block-accordion\"><!-- wp:accordion-item -->\n<div class=\"wp-block-accordion-item\"><!-- wp:accordion-heading -->\n<h3 class=\"wp-block-accordion-heading has-icon has-icon-right\"><button type=\"button\" class=\"wp-block-accordion-heading__toggle\"><span class=\"wp-block-accordion-heading__toggle-title\">Who holds the pass?</span><span class=\"wp-block-accordion-heading__toggle-icon\" aria-hidden=\"true\">+</span></button></h3>\n<!-- /wp:accordion-heading -->\n\n<!-- wp:accordion-panel -->\n<div role=\"region\" class=\"wp-block-accordion-panel\"><!-- wp:paragraph -->\n<p>Aldric Vane, with forty knights.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:accordion-panel --></div>\n<!-- /wp:accordion-item -->\n\n<!-- wp:accordion-item -->\n<div class=\"wp-block-accordion-item\"><!-- wp:accordion-heading -->\n<h3 class=\"wp-block-accordion-heading has-icon has-icon-right\"><button type=\"button\" class=\"wp-block-accordion-heading__toggle\"><span class=\"wp-block-accordion-heading__toggle-title\">How long is the winter?</span><span class=\"wp-block-accordion-heading__toggle-icon\" aria-hidden=\"true\">+</span></button></h3>\n<!-- /wp:accordion-heading -->\n\n<!-- wp:accordion-panel -->\n<div role=\"region\" class=\"wp-block-accordion-panel\"><!-- wp:paragraph -->\n<p>Three years, by the hall’s count.</p>\n<!-- /wp:paragraph --></div>\n<!-- /wp:accordion-panel --></div>\n<!-- /wp:accordion-item --></div>\n<!-- /wp:accordion -->"
+    },
+    {
+      "label": "Tabs",
+      "markup": "<!-- wp:tabs -->\n<div class=\"wp-block-tabs\"><!-- wp:tab-list -->\n<div role=\"tablist\" class=\"wp-block-tab-list\"><button type=\"button\" role=\"tab\">The hold</button><button type=\"button\" role=\"tab\">The pass</button><button type=\"button\" role=\"tab\">The reaches</button></div>\n<!-- /wp:tab-list -->\n\n<!-- wp:tab-panels -->\n<div class=\"wp-block-tab-panels\"><!-- wp:tab-panel {\"label\":\"The hold\"} -->\n<section role=\"tabpanel\" tabindex=\"0\" class=\"wp-block-tab-panel\"><!-- wp:paragraph -->\n<p>Seven families and one hall.</p>\n<!-- /wp:paragraph --></section>\n<!-- /wp:tab-panel -->\n\n<!-- wp:tab-panel {\"label\":\"The pass\"} -->\n<section role=\"tabpanel\" tabindex=\"0\" class=\"wp-block-tab-panel\"><!-- wp:paragraph -->\n<p>Single file, and steep.</p>\n<!-- /wp:paragraph --></section>\n<!-- /wp:tab-panel -->\n\n<!-- wp:tab-panel {\"label\":\"The reaches\"} -->\n<section role=\"tabpanel\" tabindex=\"0\" class=\"wp-block-tab-panel\"><!-- wp:paragraph -->\n<p>Grass to the horizon.</p>\n<!-- /wp:paragraph --></section>\n<!-- /wp:tab-panel --></div>\n<!-- /wp:tab-panels --></div>\n<!-- /wp:tabs -->"
+    }
+  ],
+  "widgets": [
+    {
+      "label": "Search",
+      "markup": "<!-- wp:search {\"label\":\"Search\",\"placeholder\":\"Search the Codex\",\"buttonText\":\"Search\"} /-->"
+    },
+    {
+      "label": "Search, button inside",
+      "markup": "<!-- wp:search {\"label\":\"Search\",\"showLabel\":false,\"buttonText\":\"Search\",\"buttonPosition\":\"button-inside\",\"buttonUseIcon\":true} /-->"
+    },
+    {
+      "label": "Latest Posts",
+      "markup": "<!-- wp:latest-posts {\"postsToShow\":3,\"displayPostDate\":true} /-->"
+    },
+    {
+      "label": "Latest Comments",
+      "markup": "<!-- wp:latest-comments {\"commentsToShow\":3} /-->"
+    },
+    {
+      "label": "Archives",
+      "markup": "<!-- wp:archives {\"showPostCounts\":true} /-->"
+    },
+    {
+      "label": "Terms List",
+      "markup": "<!-- wp:categories {\"showPostCounts\":true} /-->"
+    },
+    {
+      "label": "Page List",
+      "markup": "<!-- wp:page-list /-->"
+    },
+    {
+      "label": "Tag Cloud",
+      "markup": "<!-- wp:tag-cloud /-->"
+    },
+    {
+      "label": "Calendar",
+      "markup": "<!-- wp:calendar /-->"
+    },
+    {
+      "label": "RSS",
+      "markup": "<!-- wp:rss {\"feedURL\":\"https://wordpress.org/news/feed/\",\"itemsToShow\":3,\"displayDate\":true} /-->"
+    },
+    {
+      "label": "Social Icons",
+      "markup": "<!-- wp:social-links -->\n<ul class=\"wp-block-social-links\"><!-- wp:social-link {\"url\":\"https://mastodon.social/\",\"service\":\"mastodon\"} /-->\n\n<!-- wp:social-link {\"url\":\"https://github.com/\",\"service\":\"github\"} /-->\n\n<!-- wp:social-link {\"url\":\"/feed/\",\"service\":\"feed\"} /--></ul>\n<!-- /wp:social-links -->"
+    },
+    {
+      "label": "Social Icons, logos only",
+      "markup": "<!-- wp:social-links {\"className\":\"is-style-logos-only\"} -->\n<ul class=\"wp-block-social-links is-style-logos-only\"><!-- wp:social-link {\"url\":\"https://mastodon.social/\",\"service\":\"mastodon\"} /-->\n\n<!-- wp:social-link {\"url\":\"https://github.com/\",\"service\":\"github\"} /-->\n\n<!-- wp:social-link {\"url\":\"/feed/\",\"service\":\"feed\"} /--></ul>\n<!-- /wp:social-links -->"
+    },
+    {
+      "label": "Custom HTML",
+      "markup": "<!-- wp:html -->\n<p>Markup written by hand: <kbd>Ctrl</kbd> + <kbd>K</kbd>.</p>\n<!-- /wp:html -->"
+    },
+    {
+      "label": "Shortcode",
+      "markup": "<!-- wp:shortcode -->\n[gallery size=\"thumbnail\" columns=\"3\" link=\"none\" ids=\"{id:image:ironhold},{id:image:aldric},{id:image:compact}\"]\n<!-- /wp:shortcode -->"
+    }
+  ],
+  "theme": [
+    {
+      "label": "Site Title",
+      "markup": "<!-- wp:site-title /-->"
+    },
+    {
+      "label": "Site Tagline",
+      "markup": "<!-- wp:site-tagline /-->"
+    },
+    {
+      "label": "Navigation",
+      "markup": "<!-- wp:navigation {\"overlayMenu\":\"never\"} -->\n<!-- wp:navigation-link {\"label\":\"Codex\",\"url\":\"#\"} /-->\n\n<!-- wp:navigation-link {\"label\":\"Comics\",\"url\":\"#\"} /-->\n\n<!-- wp:navigation-submenu {\"label\":\"More\",\"url\":\"#\"} -->\n<!-- wp:navigation-link {\"label\":\"About\",\"url\":\"#\"} /-->\n\n<!-- wp:navigation-link {\"label\":\"News\",\"url\":\"#\"} /-->\n<!-- /wp:navigation-submenu -->\n<!-- /wp:navigation -->"
+    },
+    {
+      "label": "Breadcrumbs",
+      "markup": "<!-- wp:breadcrumbs /-->"
+    },
+    {
+      "label": "Title",
+      "markup": "<!-- wp:post-title /-->"
+    },
+    {
+      "label": "Date",
+      "markup": "<!-- wp:post-date /-->"
+    },
+    {
+      "label": "Author Name",
+      "markup": "<!-- wp:post-author-name /-->"
+    },
+    {
+      "label": "Author Biography",
+      "markup": "<!-- wp:post-author-biography /-->"
+    },
+    {
+      "label": "Avatar",
+      "markup": "<!-- wp:avatar {\"size\":48} /-->"
+    },
+    {
+      "label": "Post Terms, categories",
+      "markup": "<!-- wp:post-terms {\"term\":\"category\"} /-->"
+    },
+    {
+      "label": "Post Terms, tags",
+      "markup": "<!-- wp:post-terms {\"term\":\"post_tag\"} /-->"
+    },
+    {
+      "label": "Time to Read",
+      "markup": "<!-- wp:post-time-to-read /-->"
+    },
+    {
+      "label": "Excerpt",
+      "markup": "<!-- wp:post-excerpt {\"moreText\":\"Read on\"} /-->"
+    },
+    {
+      "label": "Featured Image",
+      "markup": "<!-- wp:post-featured-image /-->"
+    },
+    {
+      "label": "Read More",
+      "markup": "<!-- wp:read-more {\"content\":\"Read the post\"} /-->"
+    },
+    {
+      "label": "Comments Count",
+      "markup": "<!-- wp:post-comments-count /-->"
+    },
+    {
+      "label": "Comments Link",
+      "markup": "<!-- wp:post-comments-link /-->"
+    },
+    {
+      "label": "Post Navigation Link",
+      "markup": "<!-- wp:group {\"layout\":{\"type\":\"flex\",\"justifyContent\":\"space-between\"}} -->\n<div class=\"wp-block-group\"><!-- wp:post-navigation-link {\"type\":\"previous\",\"label\":\"Older\",\"showTitle\":true} /-->\n\n<!-- wp:post-navigation-link {\"label\":\"Newer\",\"showTitle\":true} /--></div>\n<!-- /wp:group -->"
+    },
+    {
+      "label": "Query Loop, with pagination",
+      "markup": "<!-- wp:query {\"queryId\":1,\"query\":{\"perPage\":2,\"pages\":0,\"offset\":0,\"postType\":\"post\",\"order\":\"desc\",\"orderBy\":\"date\",\"inherit\":false}} -->\n<div class=\"wp-block-query\"><!-- wp:post-template -->\n<!-- wp:post-title {\"level\":3,\"isLink\":true} /-->\n\n<!-- wp:post-date /-->\n\n<!-- wp:post-excerpt /-->\n<!-- /wp:post-template -->\n\n<!-- wp:query-pagination -->\n<!-- wp:query-pagination-previous /-->\n\n<!-- wp:query-pagination-numbers /-->\n\n<!-- wp:query-pagination-next /-->\n<!-- /wp:query-pagination -->\n\n<!-- wp:query-no-results -->\n<!-- wp:paragraph -->\n<p>No posts yet.</p>\n<!-- /wp:paragraph -->\n<!-- /wp:query-no-results --></div>\n<!-- /wp:query -->"
+    },
+    {
+      "label": "Query Total",
+      "markup": "<!-- wp:query {\"queryId\":2,\"query\":{\"perPage\":2,\"postType\":\"post\",\"inherit\":false}} -->\n<div class=\"wp-block-query\"><!-- wp:query-total /--></div>\n<!-- /wp:query -->"
+    },
+    {
+      "label": "Terms Query",
+      "markup": "<!-- wp:terms-query {\"termQuery\":{\"taxonomy\":\"category\",\"hideEmpty\":true}} -->\n<div class=\"wp-block-terms-query\"><!-- wp:term-template -->\n<!-- wp:term-name {\"isLink\":true} /-->\n\n<!-- wp:term-count /-->\n\n<!-- wp:term-description /-->\n<!-- /wp:term-template --></div>\n<!-- /wp:terms-query -->"
+    },
+    {
+      "label": "Comments",
+      "markup": "<!-- wp:comments -->\n<div class=\"wp-block-comments\"><!-- wp:comments-title /-->\n\n<!-- wp:comment-template -->\n<!-- wp:columns -->\n<div class=\"wp-block-columns\"><!-- wp:column {\"width\":\"40px\"} -->\n<div class=\"wp-block-column\" style=\"flex-basis:40px\"><!-- wp:avatar {\"size\":40} /--></div>\n<!-- /wp:column -->\n\n<!-- wp:column -->\n<div class=\"wp-block-column\"><!-- wp:comment-author-name /-->\n\n<!-- wp:comment-date /-->\n\n<!-- wp:comment-content /-->\n\n<!-- wp:comment-reply-link /-->\n\n<!-- wp:comment-edit-link /--></div>\n<!-- /wp:column --></div>\n<!-- /wp:columns -->\n<!-- /wp:comment-template -->\n\n<!-- wp:comments-pagination -->\n<!-- wp:comments-pagination-previous /-->\n\n<!-- wp:comments-pagination-numbers /-->\n\n<!-- wp:comments-pagination-next /-->\n<!-- /wp:comments-pagination -->\n\n<!-- wp:post-comments-form /--></div>\n<!-- /wp:comments -->"
+    },
+    {
+      "label": "Login/out",
+      "markup": "<!-- wp:loginout /-->"
+    }
+  ]
+}

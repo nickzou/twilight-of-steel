@@ -254,6 +254,11 @@ return [
                 'Most webcomics are a stack of images. These pages are made of panels instead, laid out on a grid that rearranges itself for phones.',
                 'Speech bubbles are real text, so they stay sharp at any size and can be searched.'
             ),
+            // [author, text, minutes after the post].
+            'comments' => [
+                ['Mara', 'Does the grid rearrange itself the same way for every page, or per page?', 90],
+                ['Editor', 'Per page: each panel says how many columns it spans, and on a phone they stack.', 180],
+            ],
         ],
         [
             'title' => 'Volume 2 begins',

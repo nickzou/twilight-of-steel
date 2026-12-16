@@ -1,0 +1,48 @@
+/* core/tabs: the design system's Tabs. Tabs in uppercase on a hairline;
+   the open one cyan, underlined, on the soft cyan. */
+.wp-block-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wp--preset--spacing--1);
+  border-block-end: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-tabs .wp-block-tab-list button {
+  margin-block-end: -1px;
+  padding: var(--wp--preset--spacing--2) var(--wp--preset--spacing--4);
+  border-block-end: 2px solid transparent;
+  color: var(--wp--preset--color--ink-muted);
+  font-size: var(--wp--preset--font-size--data);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wp-block-tabs .wp-block-tab-list button:hover {
+  color: var(--wp--preset--color--ink);
+  background: var(--wp--preset--color--bg-300);
+}
+
+.wp-block-tabs .wp-block-tab-list button[aria-selected="true"] {
+  border-block-end-color: var(--wp--preset--color--cyan);
+  color: var(--wp--preset--color--cyan);
+  background: var(--wp--preset--color--cyan-soft);
+}
+
+/* The border above draws the open tab's line, not core's. */
+.wp-block-tabs .wp-block-tab-list button[aria-selected="true"]::before {
+  content: none;
+}
+
+.wp-block-tabs .wp-block-tab-list button:focus-visible {
+  outline: 2px solid var(--wp--preset--color--cyan);
+  outline-offset: -2px;
+}
+
+.wp-block-tab-panel {
+  padding-block: var(--wp--preset--spacing--4);
+}
+
+.wp-block-tab-panel > :first-child {
+  margin-block-start: 0;
+}

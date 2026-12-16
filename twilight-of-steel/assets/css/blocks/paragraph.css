@@ -1,0 +1,8 @@
+/* core/paragraph: a drop cap in cyan, three lines deep. */
+.has-drop-cap:not(:focus)::first-letter {
+  margin: 0.08em 0.12em 0 0;
+  color: var(--wp--preset--color--cyan);
+  font-size: 4.2em;
+  font-weight: 600;
+  line-height: 0.85;
+}

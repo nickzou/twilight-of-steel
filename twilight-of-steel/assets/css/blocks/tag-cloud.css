@@ -1,0 +1,33 @@
+/* core/tag-cloud: tags as the design system's cyan status tags, all one
+   size (the cloud's own sizes would mean nothing at label size). */
+.wp-block-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wp--preset--spacing--2);
+}
+
+.wp-block-tag-cloud a {
+  margin: 0;
+  padding: 2px var(--wp--preset--spacing--2);
+  color: var(--wp--preset--color--cyan);
+  background: var(--wp--preset--color--cyan-soft);
+  clip-path: var(--twilight-cut-sm);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  /* biome-ignore lint/complexity/noImportantStyles: the cloud writes each tag's size inline */
+  font-size: var(--wp--preset--font-size--label) !important;
+  text-decoration: none;
+}
+
+.wp-block-tag-cloud a:hover,
+.wp-block-tag-cloud a:focus-visible {
+  color: var(--wp--preset--color--ink);
+}
+
+.wp-block-tag-cloud.is-style-outline a {
+  border: 0;
+  border-radius: 0;
+  background: var(--wp--preset--color--bg-200);
+  box-shadow: inset 0 0 0 1px var(--wp--preset--color--line-strong);
+}

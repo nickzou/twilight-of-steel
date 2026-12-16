@@ -1,0 +1,24 @@
+/* core/pullquote: a line set large between two hairlines, attributed with a label. */
+.wp-block-pullquote {
+  margin-block: var(--wp--preset--spacing--8);
+  padding: var(--wp--preset--spacing--6) 0;
+  border-block: 1px solid var(--wp--preset--color--line-strong);
+}
+
+.wp-block-pullquote blockquote {
+  margin: 0;
+}
+
+.wp-block-pullquote p {
+  font-size: var(--wp--preset--font-size--heading);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.wp-block-pullquote cite {
+  color: var(--wp--preset--color--ink-muted);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-style: normal;
+}

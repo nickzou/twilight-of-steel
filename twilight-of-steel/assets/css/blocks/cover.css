@@ -1,0 +1,4 @@
+/* core/cover: two corners cut, like a panel. */
+.wp-block-cover {
+  clip-path: var(--twilight-cut-lg);
+}

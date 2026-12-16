@@ -1,0 +1,28 @@
+/* core/social-links: icons in ink on cut-corner plates, not the services'
+   own colours; logos only in ink. Cyan on hover. A colour chosen in the
+   editor still wins. */
+.wp-block-social-links:not(.has-icon-background-color) .wp-social-link {
+  color: var(--wp--preset--color--bg-100);
+  background: var(--wp--preset--color--ink);
+}
+
+.wp-block-social-links:not(.is-style-logos-only) .wp-social-link {
+  border-radius: 0;
+  clip-path: var(--twilight-cut-sm);
+}
+
+.wp-block-social-links.is-style-logos-only:not(.has-icon-color)
+  .wp-social-link {
+  color: var(--wp--preset--color--ink);
+  background: none;
+}
+
+.wp-block-social-links:not(.has-icon-background-color) .wp-social-link:hover {
+  background: var(--wp--preset--color--cyan);
+  transform: none;
+}
+
+.wp-block-social-links.is-style-logos-only .wp-social-link:hover {
+  color: var(--wp--preset--color--cyan);
+  background: none;
+}
