@@ -1,0 +1,45 @@
+/* core/accordion: rows between hairlines, as Details are; each heading's
+   icon in cyan. */
+.wp-block-accordion-item {
+  border-block-end: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-accordion-item:first-child {
+  border-block-start: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-accordion-heading {
+  margin: 0;
+}
+
+.wp-block-accordion-heading__toggle {
+  padding-block: var(--wp--preset--spacing--3);
+}
+
+.wp-block-accordion-heading__toggle:hover {
+  color: var(--wp--preset--color--cyan);
+}
+
+.wp-block-accordion-heading__toggle:hover
+  .wp-block-accordion-heading__toggle-title {
+  text-decoration: none;
+}
+
+.wp-block-accordion-heading__toggle:focus-visible {
+  outline: 2px solid var(--wp--preset--color--cyan);
+  outline-offset: 2px;
+}
+
+.wp-block-accordion-heading__toggle-icon {
+  color: var(--wp--preset--color--cyan);
+  font-family: var(--wp--preset--font-family--mono);
+  font-weight: 400;
+}
+
+.wp-block-accordion-panel {
+  padding-block-end: var(--wp--preset--spacing--4);
+}
+
+.wp-block-accordion-panel > :first-child {
+  margin-block-start: 0;
+}

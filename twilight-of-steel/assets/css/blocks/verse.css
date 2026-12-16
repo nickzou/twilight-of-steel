@@ -1,0 +1,6 @@
+/* core/verse (Poetry): set off by a hairline, in the text face (theme.json). */
+.wp-block-verse {
+  padding-inline-start: var(--wp--preset--spacing--4);
+  border-inline-start: 1px solid var(--wp--preset--color--line-strong);
+  white-space: pre-wrap;
+}

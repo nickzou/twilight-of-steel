@@ -1,0 +1,30 @@
+/* core/post-comments-form: the design system's Inputs (main.css's framed
+   controls); labels as labels. */
+.wp-block-post-comments-form label {
+  color: var(--wp--preset--color--ink-muted);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wp-block-post-comments-form .comment-reply-title {
+  font-size: var(--wp--preset--font-size--data);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wp-block-post-comments-form .comment-form-cookies-consent label {
+  font: inherit;
+  font-size: var(--wp--preset--font-size--body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.wp-block-post-comments-form input[type="checkbox"] {
+  accent-color: var(--wp--preset--color--cyan);
+}
+
+.wp-block-post-comments-form :is(.comment-notes, .logged-in-as) {
+  color: var(--wp--preset--color--ink-muted);
+  font-size: var(--wp--preset--font-size--body);
+}

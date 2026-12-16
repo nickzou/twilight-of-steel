@@ -1,0 +1,9 @@
+/* core/code: sunk to the deepest ground, with two corners cut. Mono at
+   the data size (theme.json). */
+.wp-block-code {
+  padding: var(--wp--preset--spacing--4);
+  overflow-x: auto;
+  color: var(--wp--preset--color--ink);
+  background: var(--wp--preset--color--bg-000);
+  clip-path: var(--twilight-cut-sm);
+}

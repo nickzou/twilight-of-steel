@@ -1,0 +1,46 @@
+/* core/comments: who said what, a hairline between comments. Names in the
+   display face; dates and Reply are labels; avatars cut like controls. */
+.wp-block-comment-template li {
+  padding-block: var(--wp--preset--spacing--4);
+  border-block-start: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-comment-author-name {
+  font-weight: 600;
+}
+
+.wp-block-comment-author-name a {
+  color: inherit;
+}
+
+.wp-block-comment-date,
+.wp-block-comment-reply-link,
+.wp-block-comment-edit-link {
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wp-block-comment-date a {
+  color: var(--wp--preset--color--cyan);
+  text-decoration: none;
+}
+
+:is(.wp-block-comment-reply-link, .wp-block-comment-edit-link) a {
+  text-decoration: none;
+}
+
+.wp-block-comment-content p {
+  margin-block: var(--wp--preset--spacing--2);
+}
+
+.wp-block-comments .avatar {
+  border-radius: 0;
+  clip-path: var(--twilight-cut-sm);
+}
+
+.wp-block-comments-title {
+  font-size: var(--wp--preset--font-size--data);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

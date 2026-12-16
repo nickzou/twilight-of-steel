@@ -363,22 +363,3 @@
 .post-card__foot .wp-block-post-time-to-read::before {
   content: "· " / "";
 }
-
-/* Code in a post: sunk to the deepest ground, with one pair of corners cut. */
-.wp-block-post-content .wp-block-code {
-  padding: 1rem;
-  overflow-x: auto;
-  color: var(--wp--preset--color--ink);
-  background: var(--wp--preset--color--bg-000);
-  font:
-    var(--wp--preset--font-size--data) / 1.7
-    var(--wp--preset--font-family--mono);
-  clip-path: polygon(
-    6px 0,
-    100% 0,
-    100% calc(100% - 6px),
-    calc(100% - 6px) 100%,
-    0 100%,
-    0 6px
-  );
-}

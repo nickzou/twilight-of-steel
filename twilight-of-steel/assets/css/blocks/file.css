@@ -1,0 +1,32 @@
+/* core/file: the file in a framed row (main.css's framed controls), its name
+   in mono, with the download button at the end. */
+.wp-block-file {
+  --twilight-face: var(--wp--preset--color--bg-200);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wp--preset--spacing--3);
+  padding: var(--wp--preset--spacing--2) var(--wp--preset--spacing--2)
+    var(--wp--preset--spacing--2) var(--wp--preset--spacing--4);
+}
+
+.wp-block-file:not(.wp-element-button) {
+  font:
+    var(--wp--preset--font-size--data) / 1.5
+    var(--wp--preset--font-family--mono);
+}
+
+.wp-block-file * + .wp-block-file__button {
+  margin: 0;
+}
+
+.wp-block-file .wp-block-file__button {
+  padding: 0.5em 1em;
+  border-radius: 0;
+  font-size: var(--wp--preset--font-size--label);
+}
+
+.wp-block-file .wp-block-file__embed {
+  flex-basis: 100%;
+}

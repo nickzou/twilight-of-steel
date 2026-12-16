@@ -1,0 +1,4 @@
+/* core/site-tagline: muted under the title. */
+.wp-block-site-tagline {
+  color: var(--wp--preset--color--ink-muted);
+}

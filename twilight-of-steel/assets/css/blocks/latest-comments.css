@@ -1,0 +1,26 @@
+/* core/latest-comments: who said what, a hairline between; dates are
+   labels; avatars cut like controls. */
+.wp-block-latest-comments__comment {
+  margin: 0;
+  padding-block: var(--wp--preset--spacing--3);
+  border-block-start: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-latest-comments .avatar,
+.wp-block-latest-comments__comment-avatar {
+  border-radius: 0;
+  clip-path: var(--twilight-cut-sm);
+}
+
+.wp-block-latest-comments__comment-date {
+  margin-block-start: var(--wp--preset--spacing--1);
+  color: var(--wp--preset--color--ink-muted);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wp-block-latest-comments__comment-excerpt p {
+  margin-block-end: 0;
+  font-size: var(--wp--preset--font-size--body);
+}

@@ -1,0 +1,5 @@
+/* core/math: formulas in the system's math face; the text faces have no
+   mathematical letters. */
+.wp-block-math math {
+  font-family: math;
+}

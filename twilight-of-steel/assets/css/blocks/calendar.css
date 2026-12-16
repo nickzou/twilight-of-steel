@@ -1,0 +1,57 @@
+/* core/calendar: a readout table, as core/table is. The month heads it; days
+   with posts are cyan. */
+.wp-block-calendar table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-block-calendar caption {
+  padding-block-end: var(--wp--preset--spacing--2);
+  font-size: var(--wp--preset--font-size--data);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wp-block-calendar :is(th, td) {
+  padding: var(--wp--preset--spacing--1);
+  border: 0;
+  border-block-end: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-calendar :where(table:not(.has-text-color)) {
+  color: var(--wp--preset--color--ink);
+}
+
+.wp-block-calendar :where(table:not(.has-background)) th {
+  border-block-end-color: var(--wp--preset--color--line-strong);
+  color: var(--wp--preset--color--ink-muted);
+  background: none;
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wp-block-calendar td {
+  font-family: var(--wp--preset--font-family--mono);
+  font-size: var(--wp--preset--font-size--data);
+}
+
+.wp-block-calendar td a {
+  display: block;
+  color: var(--wp--preset--color--cyan);
+  background: var(--wp--preset--color--cyan-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wp-block-calendar .wp-calendar-nav {
+  margin-block-start: var(--wp--preset--spacing--2);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wp-block-calendar .wp-calendar-nav a {
+  text-decoration: none;
+}

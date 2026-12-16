@@ -1,0 +1,6 @@
+/* core/gallery: the caption under the pictures, at the start like every
+   other caption. */
+.wp-block-gallery > .wp-element-caption {
+  flex-basis: 100%;
+  text-align: start;
+}

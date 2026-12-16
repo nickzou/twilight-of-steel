@@ -126,6 +126,17 @@ WP_CLI::add_command('twilight seed', function (array $args, array $assoc_args) {
             'post_category' => [twilight_seed_term($post['category'], 'category')],
         ]);
         set_post_thumbnail($id, $ids['image'][$post['image']]);
+        foreach ($post['comments'] ?? [] as [$author, $text, $minutes]) {
+            $at = gmdate('Y-m-d H:i:s', strtotime($date) + $minutes * MINUTE_IN_SECONDS);
+            wp_insert_comment([
+                'comment_post_ID' => $id,
+                'comment_author' => $author,
+                'comment_content' => $text,
+                'comment_date_gmt' => $at,
+                'comment_date' => get_date_from_gmt($at),
+                'comment_approved' => 1,
+            ]);
+        }
     }
     WP_CLI::log(sprintf('Wrote %d pages and %d posts.', count($seed['pages']), count($seed['posts'])));
 

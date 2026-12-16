@@ -1,0 +1,32 @@
+/* core/latest-posts: a list of titles, a hairline between, each dated
+   with a label. */
+.wp-block-latest-posts.wp-block-latest-posts__list {
+  padding: 0;
+}
+
+.wp-block-latest-posts.wp-block-latest-posts__list > li {
+  padding-block: var(--wp--preset--spacing--3);
+  border-block-start: 1px solid var(--wp--preset--color--line);
+}
+
+.wp-block-latest-posts__post-title {
+  color: var(--wp--preset--color--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wp-block-latest-posts__post-title:hover {
+  color: var(--wp--preset--color--cyan);
+}
+
+.wp-block-latest-posts__post-date,
+.wp-block-latest-posts__post-author {
+  color: var(--wp--preset--color--cyan);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wp-block-latest-posts__featured-image img {
+  clip-path: var(--twilight-cut-sm);
+}

@@ -1,0 +1,7 @@
+/* core/term-count: a count, in mono. */
+.wp-block-term-count {
+  color: var(--wp--preset--color--ink-muted);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

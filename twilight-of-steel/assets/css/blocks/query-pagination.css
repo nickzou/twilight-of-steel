@@ -1,0 +1,32 @@
+/* core/query-pagination: page numbers in mono; the current page on the
+   soft cyan. Previous and Next are labels. */
+.wp-block-query-pagination {
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wp-block-query-pagination a {
+  text-decoration: none;
+}
+
+.wp-block-query-pagination-numbers {
+  display: flex;
+  gap: var(--wp--preset--spacing--1);
+}
+
+.wp-block-query-pagination-numbers .page-numbers {
+  min-width: 1.75rem;
+  padding: var(--wp--preset--spacing--1);
+  text-align: center;
+}
+
+.wp-block-query-pagination-numbers a.page-numbers:hover {
+  background: var(--wp--preset--color--bg-300);
+}
+
+.wp-block-query-pagination-numbers .page-numbers.current {
+  color: var(--wp--preset--color--cyan);
+  background: var(--wp--preset--color--cyan-soft);
+  clip-path: var(--twilight-cut-sm);
+}

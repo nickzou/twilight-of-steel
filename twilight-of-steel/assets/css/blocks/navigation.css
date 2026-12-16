@@ -1,0 +1,39 @@
+/* core/navigation: links in the display face's uppercase, as the design
+   system's Tabs; submenus on the panel face behind a strong hairline. With
+   no specificity, so a menu inside a component (the site header and
+   footer) takes that component's styles. */
+:where(.wp-block-navigation) {
+  font-size: var(--wp--preset--font-size--data);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:where(.wp-block-navigation a:not(.wp-element-button)) {
+  text-decoration: none;
+}
+
+/* Core's links take the item's colour, so colour the item. */
+:where(.wp-block-navigation-item):hover,
+:where(.wp-block-navigation-item:has(> [aria-current])) {
+  color: var(--wp--preset--color--cyan);
+}
+
+/* Core sets the submenu's colours with its own specificity. */
+.wp-block-navigation:not(.has-background)
+  .wp-block-navigation__submenu-container {
+  border: 1px solid var(--wp--preset--color--line-strong);
+  color: var(--wp--preset--color--ink);
+  background: var(--wp--preset--color--bg-200);
+}
+
+:where(.wp-block-navigation__submenu-container)
+  .wp-block-navigation-item__content {
+  padding: var(--wp--preset--spacing--2) var(--wp--preset--spacing--4);
+}
+
+.wp-block-navigation:not(.has-background)
+  .wp-block-navigation__responsive-container.is-menu-open {
+  color: var(--wp--preset--color--ink);
+  background: var(--wp--preset--color--bg-100);
+}

@@ -22,6 +22,12 @@ add_action('wp_enqueue_scripts', function () {
     }
 });
 
+// The editor shows blocks as the site does: main.css's shared rules too
+// (assets/css/blocks/ load there by themselves, inc/block-styles.php).
+add_action('after_setup_theme', function () {
+    add_editor_style('assets/css/main.css');
+});
+
 // Alpine.js, for declarative interactive pieces. Registered for any feature to
 // enqueue; it loads only on pages that use it. Registered on init because
 // block templates render, and enqueue, before wp_enqueue_scripts runs.
