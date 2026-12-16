@@ -1,0 +1,719 @@
+/*
+ * The design system's components ("Orbital HUD", the Twilight of Steel Design
+ * System artifact), ported from its components/bundle.css with as few changes
+ * as possible, so a newer copy can be compared and brought over. Left out:
+ * its font import (the theme serves the fonts), its page and demo rules, and
+ * the Timeline, which the Timeline block styles itself.
+ *
+ * The rules use the design system's token names. They're defined here from
+ * the theme's presets (theme.json), which carry the design system's Daylight
+ * values, so a change to a token is made once, in theme.json.
+ */
+:root {
+  --bg-000: var(--wp--preset--color--bg-000);
+  --bg-100: var(--wp--preset--color--bg-100);
+  --bg-200: var(--wp--preset--color--bg-200);
+  --bg-300: var(--wp--preset--color--bg-300);
+  --line: var(--wp--preset--color--line);
+  --line-strong: var(--wp--preset--color--line-strong);
+  --ink: var(--wp--preset--color--ink);
+  --ink-muted: var(--wp--preset--color--ink-muted);
+  --cyan: var(--wp--preset--color--cyan);
+  --cyan-soft: var(--wp--preset--color--cyan-soft);
+  --on-cyan: var(--wp--preset--color--on-cyan);
+  --amber: var(--wp--preset--color--amber);
+  --amber-soft: var(--wp--preset--color--amber-soft);
+  --red: var(--wp--preset--color--red);
+  --red-soft: var(--wp--preset--color--red-soft);
+  --green: var(--wp--preset--color--green);
+  --green-soft: var(--wp--preset--color--green-soft);
+  --font-display: var(--wp--preset--font-family--display);
+  --font-mono: var(--wp--preset--font-family--mono);
+  --space-1: var(--wp--preset--spacing--1);
+  --space-2: var(--wp--preset--spacing--2);
+  --space-3: var(--wp--preset--spacing--3);
+  --space-4: var(--wp--preset--spacing--4);
+  --space-6: var(--wp--preset--spacing--6);
+  --space-8: var(--wp--preset--spacing--8);
+  /* Not presets: WordPress has no radius, cut or glow presets. */
+  --radius-0: 0;
+  --radius-sm: 2px;
+  --radius-round: 50%;
+  --chamfer-sm: 6px;
+  --chamfer-md: 12px;
+  --chamfer-lg: 20px;
+  /* Glow is the Void (dark) theme's only; the site uses Daylight. */
+  --glow-cyan: none;
+  --glow-red: none;
+}
+:root {
+  --orb-cut-sm: polygon(
+    var(--chamfer-sm) 0,
+    100% 0,
+    100% calc(100% - var(--chamfer-sm)),
+    calc(100% - var(--chamfer-sm)) 100%,
+    0 100%,
+    0 var(--chamfer-sm)
+  );
+  --orb-cut-md: polygon(
+    var(--chamfer-md) 0,
+    100% 0,
+    100% calc(100% - var(--chamfer-md)),
+    calc(100% - var(--chamfer-md)) 100%,
+    0 100%,
+    0 var(--chamfer-md)
+  );
+}
+.orb-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.orb-fg-ink {
+  color: var(--ink);
+}
+.orb-fg-muted {
+  color: var(--ink-muted);
+}
+.orb-fg-cyan {
+  color: var(--cyan);
+}
+.orb-fg-amber {
+  color: var(--amber);
+}
+.orb-fg-red {
+  color: var(--red);
+}
+.orb-fg-green {
+  color: var(--green);
+}
+.orb-bg-cyan {
+  background: var(--cyan);
+}
+.orb-bg-amber {
+  background: var(--amber);
+}
+.orb-bg-red {
+  background: var(--red);
+}
+
+/* Panel: a 1px line-strong frame cut at two corners; the face sits inside it */
+.orb-panel {
+  padding: 1px;
+  background: var(--line-strong);
+  clip-path: var(--orb-cut-md);
+}
+.orb-panel-inner {
+  background: var(--bg-200);
+  clip-path: var(--orb-cut-md);
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.orb-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-2)
+    calc(var(--space-4) + 4px);
+  border-bottom: 1px solid var(--line);
+}
+.orb-panel-tick {
+  width: 3px;
+  height: 14px;
+  background: var(--cyan);
+}
+.orb-tone-amber .orb-panel-tick {
+  background: var(--amber);
+}
+.orb-tone-red .orb-panel-tick {
+  background: var(--red);
+}
+.orb-tone-green .orb-panel-tick {
+  background: var(--green);
+}
+.orb-panel-title {
+  margin: 0;
+  flex: 1;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.orb-panel-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+.orb-panel-body {
+  padding: var(--space-4);
+  flex: 1;
+}
+.orb-panel-foot {
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+/* Button: frame + face, both cut. Focus thickens the frame to 2px cyan (ink on primary). */
+.orb-btn {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 1px;
+  background: var(--line-strong);
+  clip-path: var(--orb-cut-sm);
+  cursor: pointer;
+  font: inherit;
+}
+.orb-btn-face {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 34px;
+  padding: 0 var(--space-4);
+  background: var(--bg-200);
+  color: var(--ink);
+  clip-path: var(--orb-cut-sm);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+.orb-btn-sm .orb-btn-face {
+  height: 26px;
+  padding: 0 var(--space-3);
+  font-size: 12px;
+}
+.orb-btn:hover .orb-btn-face {
+  background: var(--bg-300);
+}
+.orb-btn-primary {
+  background: var(--cyan);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: as in the design system; the hover rule above is meant to win */
+.orb-btn-primary .orb-btn-face,
+.orb-btn-primary:hover .orb-btn-face {
+  background: var(--cyan);
+  color: var(--on-cyan);
+}
+.orb-btn-primary:hover {
+  filter: drop-shadow(var(--glow-cyan));
+}
+.orb-btn-danger {
+  background: var(--red);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: as in the design system; the hover rule above is meant to win */
+.orb-btn-danger .orb-btn-face {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.orb-btn-danger:hover .orb-btn-face {
+  background: var(--bg-300);
+}
+.orb-btn:focus-visible {
+  outline: none;
+  padding: 2px;
+  background: var(--cyan);
+}
+.orb-btn-primary:focus-visible {
+  background: var(--ink);
+}
+.orb-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.orb-btn-icon {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  display: inline-flex;
+}
+
+/* Icon: stroke glyphs in the text colour */
+.orb-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+/* Readout */
+.orb-readout {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 120px;
+}
+.orb-readout-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+.orb-readout-value {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.orb-readout-unit {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.orb-readout-delta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Gauge */
+.orb-gauge {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 200px;
+}
+.orb-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.orb-gauge-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.orb-gauge-track {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+}
+.orb-seg {
+  flex: 1;
+  background: var(--bg-300);
+  border-radius: var(--radius-sm);
+  transform: skewX(-20deg);
+}
+
+/* Status tag */
+.orb-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-2) 2px calc(var(--space-2) + 2px);
+  clip-path: var(--orb-cut-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.orb-tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: currentColor;
+}
+.orb-tag-green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.orb-tag-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.orb-tag-red {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.orb-tag-red .orb-tag-dot {
+  box-shadow: var(--glow-red);
+}
+.orb-tag-cyan {
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+.orb-tag-cyan .orb-tag-dot {
+  box-shadow: var(--glow-cyan);
+}
+.orb-tag-muted {
+  background: var(--bg-300);
+  color: var(--ink-muted);
+}
+.orb-tag-pulse .orb-tag-dot {
+  animation: orb-pulse 1.2s steps(2, jump-none) infinite;
+}
+@keyframes orb-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Toggle */
+.orb-toggle {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: var(--space-1);
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  color: var(--ink);
+  font: inherit;
+}
+.orb-toggle-track {
+  position: relative;
+  width: 40px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-300);
+  clip-path: var(--orb-cut-sm);
+  transition: background 0.15s;
+}
+.orb-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  background: var(--ink-muted);
+  transition:
+    left 0.15s,
+    background 0.15s;
+}
+.orb-toggle-on .orb-toggle-track {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+}
+.orb-toggle-on .orb-toggle-knob {
+  left: 23px;
+  background: var(--cyan);
+}
+.orb-toggle-label {
+  font-size: 14px;
+}
+.orb-toggle-state {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  min-width: 3ch;
+}
+.orb-toggle-on .orb-toggle-state {
+  color: var(--cyan);
+}
+.orb-toggle:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.orb-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Input */
+.orb-field {
+  display: grid;
+  gap: 6px;
+  min-width: 240px;
+}
+.orb-input-frame {
+  padding: 1px;
+  background: var(--line-strong);
+  clip-path: var(--orb-cut-sm);
+}
+.orb-field:focus-within .orb-input-frame {
+  padding: 2px;
+  background: var(--cyan);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: as in the design system; the focus rule above is meant to win */
+.orb-field-error .orb-input-frame {
+  background: var(--red);
+}
+.orb-input-face {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 34px;
+  padding: 0 var(--space-3);
+  background: var(--bg-000);
+  clip-path: var(--orb-cut-sm);
+}
+.orb-input-prompt {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  font-size: 13px;
+}
+.orb-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.orb-input::placeholder {
+  color: var(--ink-muted);
+}
+.orb-input-unit {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+.orb-field-msg {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+
+/* Tabs */
+.orb-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--line);
+}
+.orb-tab {
+  appearance: none;
+  border: 0;
+  margin: 0 0 -1px;
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+}
+.orb-tab:hover {
+  color: var(--ink);
+  background: var(--bg-300);
+}
+.orb-tab-on {
+  color: var(--cyan);
+  background: var(--cyan-soft);
+  border-bottom-color: var(--cyan);
+}
+.orb-tab-on:hover {
+  color: var(--cyan);
+  background: var(--cyan-soft);
+}
+.orb-tab-idx {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+.orb-tab-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0 6px;
+  background: var(--bg-300);
+  color: var(--ink);
+}
+.orb-tab:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+
+/* Alert: a hazard band across the top in the alert's tone */
+.orb-alert {
+  padding: 1px;
+  clip-path: var(--orb-cut-md);
+}
+.orb-alert-inner {
+  clip-path: var(--orb-cut-md);
+  background: var(--bg-200);
+}
+.orb-alert-band {
+  height: 6px;
+}
+.orb-alert-body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+}
+.orb-alert-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+.orb-alert-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+.orb-alert-text {
+  color: var(--ink-muted);
+}
+.orb-alert-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.orb-alert-amber {
+  background: var(--amber);
+}
+.orb-alert-amber .orb-alert-code {
+  color: var(--amber);
+}
+.orb-alert-amber .orb-alert-band {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--amber) 0 8px,
+    var(--amber-soft) 8px 16px
+  );
+}
+.orb-alert-red {
+  background: var(--red);
+}
+.orb-alert-red .orb-alert-code {
+  color: var(--red);
+}
+.orb-alert-red .orb-alert-band {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--red) 0 8px,
+    var(--red-soft) 8px 16px
+  );
+}
+.orb-alert-cyan {
+  background: var(--line-strong);
+}
+.orb-alert-cyan .orb-alert-code {
+  color: var(--cyan);
+}
+.orb-alert-cyan .orb-alert-band {
+  background: var(--cyan-soft);
+}
+
+/* Radar */
+.orb-radar {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+.orb-radar svg {
+  display: block;
+  overflow: visible;
+}
+.orb-radar-face {
+  fill: var(--bg-000);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.orb-radar-ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.orb-radar-tick {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.orb-radar-wedge {
+  fill: var(--cyan);
+  opacity: 0.16;
+}
+.orb-radar-beam {
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+}
+.orb-radar-sweep {
+  animation: orb-sweep 4s linear infinite;
+}
+@keyframes orb-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orb-radar-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  fill: var(--ink-muted);
+}
+.orb-blip-cyan circle {
+  fill: var(--cyan);
+}
+.orb-blip-amber circle {
+  fill: var(--amber);
+}
+.orb-blip-red circle {
+  fill: var(--red);
+}
+.orb-blip-green circle {
+  fill: var(--green);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-radar-sweep,
+  .orb-tag-pulse .orb-tag-dot {
+    animation: none;
+  }
+  .orb-btn-face,
+  .orb-toggle-track,
+  .orb-toggle-knob {
+    transition: none;
+  }
+}
+
+/*
+ * The site's adjustments, kept apart from the design system's rules above.
+ * A button's face sits on a line box: in the site's taller running text
+ * (line-height 1.75) the box outgrows the face and the frame shows thick
+ * above and below it. As a flex container the button is the face's height.
+ */
+.orb-btn {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+/*
+ * A gauge's lit segments: in the design system's stylesheet .orb-seg's
+ * background comes after .orb-bg-*, with the same specificity, so every
+ * segment stays unlit. Raised here until the design system is fixed.
+ */
+.orb-seg.orb-bg-cyan {
+  background: var(--cyan);
+}
+
+.orb-seg.orb-bg-amber {
+  background: var(--amber);
+}
+
+.orb-seg.orb-bg-red {
+  background: var(--red);
+}

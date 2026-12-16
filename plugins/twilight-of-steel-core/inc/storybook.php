@@ -4,7 +4,7 @@
 // this endpoint for each story's HTML: POST /wp-json/twilight/v1/preview with
 // a block's name and attributes, and it answers with the block rendered by its
 // real render.php and Blade view, preceded by the styles the page would load.
-// Or, for things that aren't blocks (the icons), a Blade view from
+// Or, for things that aren't blocks (the design system's sections), a Blade view from
 // views/storybook/ with the story's args as its data.
 //
 // Local sites only: it renders any block for anyone, without logging in.

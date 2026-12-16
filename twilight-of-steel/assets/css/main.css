@@ -1,76 +1,78 @@
 /* Styles that theme.json cannot express. */
 
 /*
- * The look: a chronicle with the bridge's instruments. The site reads like a
- * history of the future, told on chart paper: Firjar throughout, heavy and
- * tracked for names and headings, Roman numerals for what comes in order,
- * quotations set large. Wherever it
- * shows facts (a record, a chart) the ship's instruments show
- * through: a faint plotting grid inside corner brackets, labelled in Firjar's
- * wide cut, drawn in the display's teal. Amber marks what matters now; violet
- * marks factions. Every corner is square.
+ * The look follows the design system ("Orbital HUD", the Twilight of Steel
+ * Design System artifact), in its Daylight theme: theme.json carries its
+ * colours, faces, type sizes and spacing, and the core plugin's
+ * design-system.css its components. Chakra Petch for display and text,
+ * JetBrains Mono for every date, code and label, which are uppercase and
+ * tracked. Structure comes from 1px lines, not shadows; panels have two
+ * corners cut, never rounded. Colour carries meaning: cyan is the signal
+ * (links, the current, what's live), amber caution, red critical.
  */
 :root {
-  --twilight-line: 1px solid
-    color-mix(in srgb, var(--wp--preset--color--contrast) 15%, transparent);
-  --twilight-display-line: 1px solid
-    color-mix(in srgb, var(--wp--preset--color--accent) 40%, transparent);
-  /* One line of the plotting grid, faint teal. */
-  --twilight-grid-line: color-mix(
-    in srgb,
-    var(--wp--preset--color--accent) 8%,
-    transparent
+  /* A decorative hairline: dividers between items and sections. */
+  --twilight-line: 1px solid var(--wp--preset--color--line);
+  /* The design system's label: small mono capitals. */
+  --twilight-label:
+    500 var(--wp--preset--font-size--label) / 1rem
+    var(--wp--preset--font-family--mono);
+  /* A large panel's cut, top left and bottom right (chamfer-lg). */
+  --twilight-cut-lg: polygon(
+    20px 0,
+    100% 0,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    0 100%,
+    0 20px
   );
-  /* An instrument panel: corner brackets in the display's teal over the
-     grid, on translucent white. */
-  --twilight-bracket: linear-gradient(
-    var(--wp--preset--color--accent),
-    var(--wp--preset--color--accent)
-  );
-  --twilight-instrument:
-    var(--twilight-bracket) top left / 14px 1px no-repeat,
-    var(--twilight-bracket) top left / 1px 14px no-repeat,
-    var(--twilight-bracket) top right / 14px 1px no-repeat,
-    var(--twilight-bracket) top right / 1px 14px no-repeat,
-    var(--twilight-bracket) bottom left / 14px 1px no-repeat,
-    var(--twilight-bracket) bottom left / 1px 14px no-repeat,
-    var(--twilight-bracket) bottom right / 14px 1px no-repeat,
-    var(--twilight-bracket) bottom right / 1px 14px no-repeat,
-    linear-gradient(var(--twilight-grid-line) 1px, transparent 1px) 0 0 / 32px
-    32px,
-    linear-gradient(90deg, var(--twilight-grid-line) 1px, transparent 1px) 0 0 /
-    32px 32px,
-    color-mix(in srgb, var(--wp--preset--color--surface) 75%, transparent);
-}
-
-/* Chart paper, a little brighter where the light falls at the top. */
-body {
-  background:
-    radial-gradient(ellipse 60vw 40rem at 70% 0%, #f8fafc, transparent)
-    no-repeat,
-    var(--wp--preset--color--base);
 }
 
 /*
- * An instrument panel: white, gridded, with corner brackets in the display's
- * teal. Used for the Codex picture, and offered as the Instrument style for
- * groups and images (inc/block-styles.php).
+ * An instrument panel, as the design hero on the Main board draws it: a 1px
+ * line-strong frame cut at two corners around the panel face, with the
+ * dot grid (24px pitch) on it. The frame and face are drawn behind the
+ * content, so the content itself isn't clipped. Used for the Codex picture,
+ * and offered as the Instrument style for groups and images
+ * (inc/block-styles.php).
  */
 .is-style-instrument {
-  padding: 1.25rem 1.5rem;
-  background: var(--twilight-instrument);
+  position: relative;
+  isolation: isolate;
+  padding: var(--wp--preset--spacing--4) var(--wp--preset--spacing--6);
 }
 
-/* Header and footer: the page's edges, ruled off in the display's teal. */
+.is-style-instrument::before,
+.is-style-instrument::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--twilight-cut-lg);
+}
+
+.is-style-instrument::before {
+  inset: 0;
+  background: var(--wp--preset--color--line-strong);
+}
+
+.is-style-instrument::after {
+  inset: 1px;
+  background:
+    radial-gradient(var(--wp--preset--color--line) 1px, transparent 1px) 0 0 /
+    24px 24px,
+    var(--wp--preset--color--bg-200);
+}
+
+/* Header and footer: the page's edges, on the panel face behind a hairline. */
 .wp-site-blocks > header {
-  background: var(--wp--preset--color--surface);
-  border-block-end: var(--twilight-display-line);
+  background: var(--wp--preset--color--bg-200);
+  border-block-end: var(--twilight-line);
 }
 
 .wp-site-blocks > footer {
   margin-block-start: 5rem;
-  background: var(--wp--preset--color--surface);
-  border-block-start: var(--twilight-display-line);
+  background: var(--wp--preset--color--bg-200);
+  border-block-start: var(--twilight-line);
 }
 
 /* Short pages still end with the footer at the bottom of the screen. */
@@ -103,27 +105,28 @@ body {
   text-underline-offset: 0.12em;
 }
 
-/* Quotations set large behind a teal rule, attributed plainly. */
+/* Quotations set large behind a cyan rule, attributed with a label. */
 .wp-block-quote {
   margin-block: 2.5rem;
   margin-inline: 0;
   padding: 0 0 0 1.25rem;
   border: 0;
-  border-inline-start: 3px solid var(--wp--preset--color--accent);
+  border-inline-start: 3px solid var(--wp--preset--color--cyan);
 }
 
 .wp-block-quote p {
-  color: var(--wp--preset--color--contrast);
+  color: var(--wp--preset--color--ink);
   font-size: clamp(1.375rem, 1.125rem + 1vw, 1.75rem);
   font-weight: 500;
   line-height: 1.35;
 }
 
 .wp-block-quote cite {
-  color: var(--wp--preset--color--slate);
-  font-size: var(--wp--preset--font-size--small);
+  color: var(--wp--preset--color--ink-muted);
+  font: var(--twilight-label);
   font-style: normal;
-  font-stretch: 115%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 /* Lists of posts and entries: titles in the display face, a line between. */
@@ -138,7 +141,7 @@ body {
 
 .wp-block-post-template .wp-block-post-title {
   margin: 0;
-  font-size: var(--wp--preset--font-size--large);
+  font-size: var(--wp--preset--font-size--heading);
 }
 
 .wp-block-post-title a {
@@ -152,15 +155,19 @@ body {
   text-decoration-thickness: 1px;
 }
 
-/* What kind of entry and filed under: the record's quiet metadata. */
-.wp-block-post-terms {
-  color: var(--wp--preset--color--slate);
-  font-stretch: 120%;
+/* What kind of entry, filed under and when: labels. Dates are in cyan
+   (theme.json). */
+.wp-block-post-terms,
+.wp-block-post-date,
+.wp-block-breadcrumbs {
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-/* Dates are readouts, in the display's teal. */
-.wp-block-post-date {
-  font-stretch: 120%;
+.wp-block-post-terms,
+.wp-block-breadcrumbs {
+  color: var(--wp--preset--color--ink-muted);
 }
 
 .wp-block-post-terms a {
@@ -211,7 +218,7 @@ main:has(> .codex-hero .wp-block-post-featured-image) {
   margin: 0;
   /* 1.5rem matches the page's side padding (theme.json), so the title lines up with the text below. */
   padding: 2.5rem 1.5rem 0.75rem;
-  color: var(--wp--preset--color--surface);
+  color: var(--wp--preset--color--bg-200);
   background: linear-gradient(to top, rgb(20 27 58 / 0.85), rgb(20 27 58 / 0));
 }
 
@@ -231,10 +238,33 @@ main:has(> .codex-hero .wp-block-post-featured-image) {
     margin-inline: auto !important;
   }
 
+  /* The picture on an instrument panel (.is-style-instrument, above). */
   .codex-hero .wp-block-post-featured-image {
+    position: relative;
+    isolation: isolate;
     margin: 0;
-    padding: 0.75rem;
-    background: var(--twilight-instrument);
+    padding: var(--wp--preset--spacing--3);
+  }
+
+  .codex-hero .wp-block-post-featured-image::before,
+  .codex-hero .wp-block-post-featured-image::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    clip-path: var(--twilight-cut-lg);
+  }
+
+  .codex-hero .wp-block-post-featured-image::before {
+    inset: 0;
+    background: var(--wp--preset--color--line-strong);
+  }
+
+  .codex-hero .wp-block-post-featured-image::after {
+    inset: 1px;
+    background:
+      radial-gradient(var(--wp--preset--color--line) 1px, transparent 1px) 0 0 /
+      24px 24px,
+      var(--wp--preset--color--bg-200);
   }
 
   .codex-hero .wp-block-post-featured-image img {
@@ -251,7 +281,7 @@ main:has(> .codex-hero .wp-block-post-featured-image) {
     position: static;
     margin: 0;
     padding: 0;
-    color: var(--wp--preset--color--contrast);
+    color: var(--wp--preset--color--ink);
     background: none;
   }
 }
@@ -268,7 +298,7 @@ main:has(> .codex-hero .wp-block-post-featured-image) {
   top: 0;
   z-index: 1;
   margin-inline: calc(50% - 50vw);
-  background: var(--wp--preset--color--base);
+  background: var(--wp--preset--color--bg-100);
   border-block-end: var(--twilight-line);
 }
 
@@ -319,8 +349,8 @@ main:has(> .codex-hero .wp-block-post-featured-image) .codex-contents {
   top: 100%;
   max-height: 50svh;
   overflow-y: auto;
-  background: var(--wp--preset--color--base);
-  box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.15);
+  background: var(--wp--preset--color--bg-100);
+  border-block-end: 1px solid var(--wp--preset--color--line-strong);
 }
 
 .codex-contents ol {
@@ -427,10 +457,10 @@ main:has(> .codex-hero .wp-block-post-featured-image)
     /* The summary becomes a plain label: nothing to open or close. */
     .codex-contents summary {
       padding: 0 0 0.5rem;
-      color: var(--wp--preset--color--slate);
-      font-size: var(--wp--preset--font-size--small);
-      font-weight: 500;
-      font-stretch: 115%;
+      color: var(--wp--preset--color--ink-muted);
+      font: var(--twilight-label);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       cursor: default;
       pointer-events: none;
     }
@@ -443,7 +473,7 @@ main:has(> .codex-hero .wp-block-post-featured-image)
       position: static;
       max-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px) - 6rem);
       background: none;
-      box-shadow: none;
+      border: 0;
     }
 
     .codex-contents ol {
@@ -453,13 +483,12 @@ main:has(> .codex-hero .wp-block-post-featured-image)
 
     .codex-contents li a {
       padding: 0.3rem 0 0.3rem 0.75rem;
-      border-inline-start: 2px solid
-        color-mix(in srgb, var(--wp--preset--color--slate) 25%, transparent);
+      border-inline-start: 2px solid var(--wp--preset--color--line);
       text-decoration: none;
     }
 
     .codex-contents a[aria-current] {
-      border-inline-start-color: var(--wp--preset--color--accent);
+      border-inline-start-color: var(--wp--preset--color--cyan);
     }
 
     .wp-block-post-content h2[id],
@@ -522,22 +551,9 @@ main > .comic-reader {
   padding-block: 0.75rem;
 }
 
-.comic-reader__controls button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid currentColor;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-stretch: 115%;
-  cursor: pointer;
-}
-
-.comic-reader__controls button:disabled {
-  opacity: 0.35;
-  cursor: default;
+/* The buttons are the design system's small Button (orb-btn orb-btn-sm). */
+.comic-reader__controls .orb-btn-face {
+  gap: var(--wp--preset--spacing--1);
 }
 
 /* biome-ignore lint/style/noDescendingSpecificity: unrelated to the codex menu's svg rules */
@@ -549,7 +565,10 @@ main > .comic-reader {
 .comic-reader__count {
   min-width: 7em;
   text-align: center;
-  font-size: var(--wp--preset--font-size--small);
+  font:
+    400 var(--wp--preset--font-size--data) / 1.125rem
+    var(--wp--preset--font-family--mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .comic-chapter-nav {
@@ -574,9 +593,10 @@ main > .comic-reader {
 }
 
 .comic-chapter-nav a span {
-  color: var(--wp--preset--color--slate);
-  font-size: var(--wp--preset--font-size--small);
-  font-stretch: 115%;
+  color: var(--wp--preset--color--ink-muted);
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 /*
@@ -720,9 +740,93 @@ main > .comic-reader {
 .comic-chapters .wp-block-post-title::before {
   content: counter(twilight-volume, upper-roman);
   display: block;
-  color: var(--wp--preset--color--lapis);
-  font-size: 1.5rem;
+  color: var(--wp--preset--color--cyan);
+  font-size: var(--wp--preset--font-size--heading);
   font-weight: 600;
-  font-stretch: 115%;
   line-height: 1.2;
+}
+
+/*
+ * The theme's palette and sizes before the design system, for content saved
+ * with them: WordPress only writes classes and variables for presets that
+ * exist. Each maps to its design system counterpart.
+ */
+:root {
+  --wp--preset--color--base: var(--wp--preset--color--bg-100);
+  --wp--preset--color--surface: var(--wp--preset--color--bg-200);
+  --wp--preset--color--contrast: var(--wp--preset--color--ink);
+  --wp--preset--color--graphite: var(--wp--preset--color--ink);
+  --wp--preset--color--slate: var(--wp--preset--color--ink-muted);
+  --wp--preset--color--accent: var(--wp--preset--color--cyan);
+  --wp--preset--color--lapis: var(--wp--preset--color--cyan);
+  --wp--preset--color--violet: var(--wp--preset--color--ink-muted);
+  --wp--preset--font-size--small: var(--wp--preset--font-size--body);
+  --wp--preset--font-size--medium: var(--wp--preset--font-size--reading);
+  --wp--preset--font-size--large: var(--wp--preset--font-size--heading);
+  --wp--preset--font-size--x-large: var(--wp--preset--font-size--readout);
+  --wp--preset--font-size--xx-large: var(--wp--preset--font-size--display);
+}
+
+.has-base-color {
+  color: var(--wp--preset--color--base);
+}
+.has-surface-color {
+  color: var(--wp--preset--color--surface);
+}
+.has-contrast-color {
+  color: var(--wp--preset--color--contrast);
+}
+.has-graphite-color {
+  color: var(--wp--preset--color--graphite);
+}
+.has-slate-color {
+  color: var(--wp--preset--color--slate);
+}
+.has-accent-color {
+  color: var(--wp--preset--color--accent);
+}
+.has-lapis-color {
+  color: var(--wp--preset--color--lapis);
+}
+.has-violet-color {
+  color: var(--wp--preset--color--violet);
+}
+.has-base-background-color {
+  background-color: var(--wp--preset--color--base);
+}
+.has-surface-background-color {
+  background-color: var(--wp--preset--color--surface);
+}
+.has-contrast-background-color {
+  background-color: var(--wp--preset--color--contrast);
+}
+.has-graphite-background-color {
+  background-color: var(--wp--preset--color--graphite);
+}
+.has-slate-background-color {
+  background-color: var(--wp--preset--color--slate);
+}
+.has-accent-background-color {
+  background-color: var(--wp--preset--color--accent);
+}
+.has-lapis-background-color {
+  background-color: var(--wp--preset--color--lapis);
+}
+.has-violet-background-color {
+  background-color: var(--wp--preset--color--violet);
+}
+.has-small-font-size {
+  font-size: var(--wp--preset--font-size--small);
+}
+.has-medium-font-size {
+  font-size: var(--wp--preset--font-size--medium);
+}
+.has-large-font-size {
+  font-size: var(--wp--preset--font-size--large);
+}
+.has-x-large-font-size {
+  font-size: var(--wp--preset--font-size--x-large);
+}
+.has-xx-large-font-size {
+  font-size: var(--wp--preset--font-size--xx-large);
 }

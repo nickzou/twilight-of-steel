@@ -11,7 +11,42 @@ const config: StorybookConfig = {
   framework: "@storybook/server-webpack5",
   stories: [
     "../plugins/twilight-of-steel-core/src/blocks/**/*.stories.ts",
-    "../stories/*.stories.ts",
+    "../stories/**/*.stories.ts",
+  ],
+  // The design system's sections in its own order: the token sections, then
+  // the component groups, each component in the order of its cards. The rest
+  // alphabetically.
+  storySorts: [
+    {
+      order: [
+        "Design System",
+        [
+          "Colour",
+          "Type",
+          "Spacing",
+          "Radius",
+          "Chamfer",
+          "Shadow",
+          "Containers",
+          ["Panel"],
+          "Actions",
+          ["Button"],
+          "Telemetry",
+          ["Readout", "Gauge"],
+          "Status",
+          ["StatusTag", "Alert"],
+          "Inputs",
+          ["Toggle", "Input"],
+          "Navigation",
+          ["Tabs"],
+          "Visualization",
+          ["Radar", "Timeline"],
+          "Icons",
+        ],
+        "Blocks",
+        "Theme",
+      ],
+    },
   ],
   // SWC compiles the TypeScript stories.
   addons: ["@storybook/addon-webpack5-compiler-swc", "@storybook/addon-a11y"],

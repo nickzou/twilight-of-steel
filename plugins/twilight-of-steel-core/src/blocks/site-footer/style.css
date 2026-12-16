@@ -1,12 +1,11 @@
 /*
  * The site footer, set as the display's last readout: the copyright line and
- * the links in small tracked monospace capitals, the links in the display's
- * teal. On phones the links come first, stacked tall enough to tap, with the
+ * the links in small tracked monospace capitals, the links in cyan. On phones the links come first, stacked tall enough to tap, with the
  * copyright line under them.
  */
 .wp-block-twilight-site-footer {
   --site-footer-readout:
-    500 0.6875rem / 1rem ui-monospace, "SF Mono", Menlo, monospace;
+    500 0.6875rem / 1rem var(--wp--preset--font-family--mono);
 
   display: flex;
   flex-wrap: wrap;
@@ -18,7 +17,7 @@
 
 .site-footer__copyright {
   margin: 0;
-  color: var(--wp--preset--color--slate);
+  color: var(--wp--preset--color--ink-muted);
   font: var(--site-footer-readout);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -26,7 +25,7 @@
 
 /* Core's navigation styles have the links take the menu's colour. */
 .wp-block-twilight-site-footer .wp-block-navigation {
-  color: var(--wp--preset--color--accent);
+  color: var(--wp--preset--color--cyan);
   font: var(--site-footer-readout);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -41,7 +40,7 @@
 }
 
 .wp-block-twilight-site-footer .wp-block-navigation-item:hover {
-  color: var(--wp--preset--color--contrast);
+  color: var(--wp--preset--color--ink);
 }
 
 @media (width <= 560px) {

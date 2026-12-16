@@ -13,6 +13,31 @@ copyFileSync(
   `${theme}/js/vendor/alpine.min.js`,
 );
 
+// The design system's two faces (theme.json): Chakra Petch for display and
+// text at the three weights it uses, and JetBrains Mono, variable in weight,
+// for every number, code and label. Latin and Latin Extended.
+mkdirSync(`${theme}/fonts`, { recursive: true });
+for (const subset of ["latin", "latin-ext"]) {
+  for (const weight of [400, 500, 600]) {
+    copyFileSync(
+      `node_modules/@fontsource/chakra-petch/files/chakra-petch-${subset}-${weight}-normal.woff2`,
+      `${theme}/fonts/chakra-petch-${subset}-${weight}-normal.woff2`,
+    );
+  }
+  copyFileSync(
+    `node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-${subset}-wght-normal.woff2`,
+    `${theme}/fonts/jetbrains-mono-${subset}-wght-normal.woff2`,
+  );
+}
+copyFileSync(
+  "node_modules/@fontsource/chakra-petch/LICENSE",
+  `${theme}/fonts/chakra-petch-LICENSE.txt`,
+);
+copyFileSync(
+  "node_modules/@fontsource-variable/jetbrains-mono/LICENSE",
+  `${theme}/fonts/jetbrains-mono-LICENSE.txt`,
+);
+
 // comical-js, for drawing speech bubbles in the editor. Loaded as its own
 // script, not bundled into the Panel block: see inc/comic-blocks.php.
 mkdirSync(`${plugin}/js/vendor`, { recursive: true });

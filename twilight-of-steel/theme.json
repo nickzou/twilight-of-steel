@@ -11,49 +11,89 @@
     "color": {
       "palette": [
         {
-          "slug": "base",
-          "name": "Chart paper",
-          "color": "#EEF1F5"
+          "slug": "bg-000",
+          "name": "Space",
+          "color": "#e6edf2"
         },
         {
-          "slug": "surface",
-          "name": "White",
-          "color": "#FFFFFF"
+          "slug": "bg-100",
+          "name": "Surface",
+          "color": "#f3f7fa"
         },
         {
-          "slug": "contrast",
+          "slug": "bg-200",
+          "name": "Panel face",
+          "color": "#ffffff"
+        },
+        {
+          "slug": "bg-300",
+          "name": "Well",
+          "color": "#e1e9ef"
+        },
+        {
+          "slug": "line",
+          "name": "Line",
+          "color": "#c3d2dc"
+        },
+        {
+          "slug": "line-strong",
+          "name": "Line, strong",
+          "color": "#6b8797"
+        },
+        {
+          "slug": "ink",
           "name": "Ink",
-          "color": "#141B3A"
+          "color": "#0a1a24"
         },
         {
-          "slug": "graphite",
-          "name": "Graphite",
-          "color": "#333C55"
+          "slug": "ink-muted",
+          "name": "Ink, muted",
+          "color": "#4a6272"
         },
         {
-          "slug": "slate",
-          "name": "Slate",
-          "color": "#556079"
+          "slug": "cyan",
+          "name": "Cyan",
+          "color": "#006b85"
         },
         {
-          "slug": "accent",
-          "name": "Display",
-          "color": "#0B6E8A"
+          "slug": "cyan-soft",
+          "name": "Cyan, soft",
+          "color": "#d3f1f8"
         },
         {
-          "slug": "lapis",
-          "name": "Lapis",
-          "color": "#2C4A8A"
+          "slug": "on-cyan",
+          "name": "On cyan",
+          "color": "#ffffff"
         },
         {
           "slug": "amber",
           "name": "Amber",
-          "color": "#9A4F0C"
+          "color": "#8a5a00"
         },
         {
-          "slug": "violet",
-          "name": "Violet",
-          "color": "#5B4BB0"
+          "slug": "amber-soft",
+          "name": "Amber, soft",
+          "color": "#fbeccc"
+        },
+        {
+          "slug": "red",
+          "name": "Red",
+          "color": "#b3132a"
+        },
+        {
+          "slug": "red-soft",
+          "name": "Red, soft",
+          "color": "#fbdde1"
+        },
+        {
+          "slug": "green",
+          "name": "Green",
+          "color": "#0a7044"
+        },
+        {
+          "slug": "green-soft",
+          "name": "Green, soft",
+          "color": "#d4f3e4"
         }
       ],
       "defaultPalette": false,
@@ -63,37 +103,49 @@
     "typography": {
       "fontSizes": [
         {
-          "slug": "small",
-          "name": "Small",
+          "slug": "label",
+          "name": "Label",
+          "size": "0.6875rem",
+          "fluid": false
+        },
+        {
+          "slug": "data",
+          "name": "Data and title",
+          "size": "0.8125rem",
+          "fluid": false
+        },
+        {
+          "slug": "body",
+          "name": "Body",
           "size": "0.875rem",
           "fluid": false
         },
         {
-          "slug": "medium",
-          "name": "Medium",
+          "slug": "reading",
+          "name": "Reading",
           "size": "1.0625rem",
           "fluid": false
         },
         {
-          "slug": "large",
-          "name": "Large",
+          "slug": "lead",
+          "name": "Lead",
+          "size": "1.25rem",
+          "fluid": false
+        },
+        {
+          "slug": "heading",
+          "name": "Heading",
           "size": "1.5rem",
-          "fluid": {
-            "min": "1.3125rem",
-            "max": "1.5rem"
-          }
+          "fluid": false
         },
         {
-          "slug": "x-large",
-          "name": "Extra large",
-          "size": "2.25rem",
-          "fluid": {
-            "min": "1.75rem",
-            "max": "2.25rem"
-          }
+          "slug": "readout",
+          "name": "Readout",
+          "size": "2rem",
+          "fluid": false
         },
         {
-          "slug": "xx-large",
+          "slug": "display",
           "name": "Display",
           "size": "3rem",
           "fluid": {
@@ -104,111 +156,220 @@
       ],
       "fontFamilies": [
         {
-          "slug": "firjar",
-          "name": "Firjar",
-          "fontFamily": "Firjar, 'Segoe UI', Roboto, sans-serif",
+          "slug": "display",
+          "name": "Chakra Petch",
+          "fontFamily": "\"Chakra Petch\", system-ui, sans-serif",
           "fontFace": [
             {
-              "fontFamily": "Firjar",
+              "fontFamily": "Chakra Petch",
               "fontStyle": "normal",
-              "fontWeight": "100 800",
-              "fontStretch": "75% 125%",
+              "fontWeight": "400",
               "fontDisplay": "swap",
-              "src": ["file:./assets/fonts/firjar-latin-wdth-wght.woff2"],
+              "src": [
+                "file:./assets/fonts/chakra-petch-latin-400-normal.woff2"
+              ],
               "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
             },
             {
-              "fontFamily": "Firjar",
+              "fontFamily": "Chakra Petch",
+              "fontStyle": "normal",
+              "fontWeight": "400",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/chakra-petch-latin-ext-400-normal.woff2"
+              ],
+              "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+            },
+            {
+              "fontFamily": "Chakra Petch",
+              "fontStyle": "normal",
+              "fontWeight": "500",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/chakra-petch-latin-500-normal.woff2"
+              ],
+              "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+            },
+            {
+              "fontFamily": "Chakra Petch",
+              "fontStyle": "normal",
+              "fontWeight": "500",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/chakra-petch-latin-ext-500-normal.woff2"
+              ],
+              "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+            },
+            {
+              "fontFamily": "Chakra Petch",
+              "fontStyle": "normal",
+              "fontWeight": "600",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/chakra-petch-latin-600-normal.woff2"
+              ],
+              "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+            },
+            {
+              "fontFamily": "Chakra Petch",
+              "fontStyle": "normal",
+              "fontWeight": "600",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/chakra-petch-latin-ext-600-normal.woff2"
+              ],
+              "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+            }
+          ]
+        },
+        {
+          "slug": "mono",
+          "name": "JetBrains Mono",
+          "fontFamily": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+          "fontFace": [
+            {
+              "fontFamily": "JetBrains Mono",
               "fontStyle": "normal",
               "fontWeight": "100 800",
-              "fontStretch": "75% 125%",
               "fontDisplay": "swap",
-              "src": ["file:./assets/fonts/firjar-latin-ext-wdth-wght.woff2"],
-              "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+              "src": [
+                "file:./assets/fonts/jetbrains-mono-latin-wght-normal.woff2"
+              ],
+              "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+            },
+            {
+              "fontFamily": "JetBrains Mono",
+              "fontStyle": "normal",
+              "fontWeight": "100 800",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/jetbrains-mono-latin-ext-wght-normal.woff2"
+              ],
+              "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
             }
           ]
         }
       ],
       "defaultFontSizes": false,
       "fluid": true
+    },
+    "spacing": {
+      "defaultSpacingSizes": false,
+      "spacingSizes": [
+        {
+          "slug": "1",
+          "name": "space-1",
+          "size": "0.25rem"
+        },
+        {
+          "slug": "2",
+          "name": "space-2",
+          "size": "0.5rem"
+        },
+        {
+          "slug": "3",
+          "name": "space-3",
+          "size": "0.75rem"
+        },
+        {
+          "slug": "4",
+          "name": "space-4",
+          "size": "1rem"
+        },
+        {
+          "slug": "6",
+          "name": "space-6",
+          "size": "1.5rem"
+        },
+        {
+          "slug": "8",
+          "name": "space-8",
+          "size": "2rem"
+        }
+      ]
     }
   },
   "styles": {
     "color": {
-      "background": "var(--wp--preset--color--base)",
-      "text": "var(--wp--preset--color--graphite)"
+      "background": "var(--wp--preset--color--bg-100)",
+      "text": "var(--wp--preset--color--ink)"
     },
     "typography": {
-      "fontFamily": "var(--wp--preset--font-family--firjar)",
-      "fontSize": "var(--wp--preset--font-size--medium)",
-      "lineHeight": "1.65"
+      "fontFamily": "var(--wp--preset--font-family--display)",
+      "fontSize": "var(--wp--preset--font-size--reading)",
+      "lineHeight": "1.75"
     },
     "spacing": {
-      "blockGap": "1.5rem",
+      "blockGap": "var(--wp--preset--spacing--6)",
       "padding": {
-        "left": "1.5rem",
-        "right": "1.5rem"
+        "left": "var(--wp--preset--spacing--6)",
+        "right": "var(--wp--preset--spacing--6)"
       }
     },
     "elements": {
       "link": {
         "color": {
-          "text": "var(--wp--preset--color--lapis)"
+          "text": "var(--wp--preset--color--cyan)"
         },
         "typography": {
           "textDecoration": "underline"
         },
         ":hover": {
           "color": {
-            "text": "var(--wp--preset--color--contrast)"
+            "text": "var(--wp--preset--color--ink)"
           }
         }
       },
       "heading": {
         "typography": {
-          "fontFamily": "var(--wp--preset--font-family--firjar)",
+          "fontFamily": "var(--wp--preset--font-family--display)",
           "fontWeight": "600",
-          "lineHeight": "1.2",
+          "lineHeight": "1.25",
           "letterSpacing": "0.02em"
         },
         "color": {
-          "text": "var(--wp--preset--color--contrast)"
+          "text": "var(--wp--preset--color--ink)"
         }
       },
       "h1": {
         "typography": {
-          "fontSize": "var(--wp--preset--font-size--xx-large)",
+          "fontSize": "var(--wp--preset--font-size--display)",
           "lineHeight": "1.08",
           "textTransform": "uppercase"
         }
       },
       "h2": {
         "typography": {
-          "fontSize": "var(--wp--preset--font-size--large)"
+          "fontSize": "var(--wp--preset--font-size--heading)"
         }
       },
       "h3": {
         "typography": {
-          "fontSize": "1.25rem"
+          "fontSize": "var(--wp--preset--font-size--lead)",
+          "lineHeight": "1.3"
         }
       },
       "button": {
         "color": {
-          "background": "var(--wp--preset--color--contrast)",
-          "text": "var(--wp--preset--color--surface)"
+          "background": "var(--wp--preset--color--cyan)",
+          "text": "var(--wp--preset--color--on-cyan)"
         },
         "border": {
           "radius": "0"
         },
         "typography": {
-          "fontFamily": "var(--wp--preset--font-family--firjar)"
+          "fontFamily": "var(--wp--preset--font-family--display)",
+          "fontSize": "var(--wp--preset--font-size--data)",
+          "fontWeight": "600",
+          "letterSpacing": "0.14em",
+          "textTransform": "uppercase"
         }
       }
     },
     "blocks": {
       "core/post-date": {
         "color": {
-          "text": "var(--wp--preset--color--accent)"
+          "text": "var(--wp--preset--color--cyan)"
         }
       }
     }
