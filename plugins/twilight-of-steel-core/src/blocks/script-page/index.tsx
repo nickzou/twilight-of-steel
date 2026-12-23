@@ -31,10 +31,11 @@ type BlockEditorStore = {
   getBlockOrder: (rootClientId?: string | null) => string[];
   getBlockName: (clientId: string) => string | null;
   getBlockCount: (clientId: string) => number;
+  hasSelectedInnerBlock: (clientId: string, deep?: boolean) => boolean;
 };
 
-function Edit({ clientId }: BlockEditProps<Record<string, never>>) {
-  const { number, panels } = useSelect(
+function Edit({ clientId, isSelected }: BlockEditProps<Record<string, never>>) {
+  const { number, panels, inside } = useSelect(
     (select) => {
       const editor = select(blockEditorStore) as unknown as BlockEditorStore;
       const pages = editor
@@ -43,6 +44,7 @@ function Edit({ clientId }: BlockEditProps<Record<string, never>>) {
       return {
         number: pages.indexOf(clientId) + 1,
         panels: editor.getBlockCount(clientId),
+        inside: editor.hasSelectedInnerBlock(clientId, true),
       };
     },
     [clientId],
@@ -55,7 +57,9 @@ function Edit({ clientId }: BlockEditProps<Record<string, never>>) {
     { className: "script-page-panels" },
     {
       template: [["twilight/script-panel"]],
-      renderAppender: InnerBlocks.ButtonBlockAppender,
+      // Only while the page is being worked on, as with a panel's lettering.
+      renderAppender:
+        isSelected || inside ? InnerBlocks.ButtonBlockAppender : false,
     },
   );
 
