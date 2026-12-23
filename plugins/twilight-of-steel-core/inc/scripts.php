@@ -137,15 +137,13 @@ add_action('add_meta_boxes_comic_chapter', function (WP_Post $chapter) {
         return;
     }
 
+    // Rendered by views/admin/chapter-scripts.blade.php.
     add_meta_box('twilight-chapter-scripts', _n('Script', 'Scripts', count($scripts), 'twilight-of-steel-core'), function () use ($scripts) {
-        echo '<ul>';
-        foreach ($scripts as $script) {
-            printf(
-                '<li><a href="%s">%s</a></li>',
-                esc_url(get_edit_post_link($script->ID)),
-                esc_html(get_the_title($script) ?: __('(no title)', 'twilight-of-steel-core'))
-            );
-        }
-        echo '</ul>';
+        echo twilight_view('admin.chapter-scripts', [
+            'scripts' => array_map(fn (WP_Post $script) => [
+                'url' => esc_url(get_edit_post_link($script->ID)),
+                'title' => esc_html(get_the_title($script) ?: __('(no title)', 'twilight-of-steel-core')),
+            ], $scripts),
+        ]);
     }, 'comic_chapter', 'side');
 });
