@@ -21,7 +21,7 @@ COPY plugins/twilight-of-steel-core/src/ plugins/twilight-of-steel-core/src/
 RUN pnpm build && mkdir -p plugins/twilight-of-steel-core/build
 
 # Stage 3: WordPress with plugins and theme baked in
-FROM wordpress:7.1-php8.4-apache
+FROM wordpress:7.2-php8.4-apache
 COPY --from=plugins --chown=www-data:www-data /app/plugins/ /var/www/html/wp-content/plugins/
 COPY --from=blocks --chown=www-data:www-data /app/plugins/twilight-of-steel-core/build/ /var/www/html/wp-content/plugins/twilight-of-steel-core/build/
 COPY --chown=www-data:www-data twilight-of-steel/ /var/www/html/wp-content/themes/twilight-of-steel/
