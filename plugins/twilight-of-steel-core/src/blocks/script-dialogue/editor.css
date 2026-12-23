@@ -1,0 +1,39 @@
+/*
+ * Dialogue's own styles; the comic row it shares with Caption and SFX is in
+ * ../script-panel/editor.css. Names are set in capitals, as scripts set them.
+ */
+.script-dialogue-speaker {
+  text-transform: uppercase;
+}
+
+.script-dialogue-mark {
+  color: var(--wp--preset--color--ink-muted);
+}
+
+/*
+ * In a screenplay scene: the character cue centred over the line, the
+ * parenthetical under it, and the line in a narrower column, in the
+ * typewriter face screenplays are set in.
+ */
+.script-dialogue.is-screenplay {
+  display: block;
+  margin-inline: auto;
+  max-width: 36ch;
+  font-family: var(--wp--preset--font-family--mono);
+}
+
+.script-dialogue.is-screenplay .script-letter-label {
+  text-align: center;
+  font: inherit;
+  letter-spacing: 0;
+}
+
+.script-dialogue.is-screenplay .script-dialogue-parenthetical {
+  margin: 0 0 0 4ch;
+  color: var(--wp--preset--color--ink-muted);
+}
+
+.script-dialogue.is-screenplay .script-letter-text {
+  font-family: inherit;
+  font-size: var(--wp--preset--font-size--body);
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/script-caption",
+  "title": "Caption",
+  "category": "text",
+  "icon": "editor-quote",
+  "description": "A caption box in a comic script: narration, where and when the panel is set, or an editor's note.",
+  "keywords": ["script", "narration", "comic"],
+  "textdomain": "twilight-of-steel-core",
+  "parent": ["twilight/script-panel"],
+  "attributes": {
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["narration", "setting", "editorial"],
+      "default": "narration"
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js"
+}

@@ -1,0 +1,135 @@
+/*
+ * Script panel, in the editor only: a row of its page, the panel's number in
+ * a narrow column and its description and lettering beside it. A panel with
+ * no description yet has its number in amber.
+ */
+.script-panel {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--wp--preset--spacing--4);
+  margin: 0;
+  padding: var(--wp--preset--spacing--4);
+}
+
+.script-panel + .script-panel {
+  border-block-start: var(--twilight-line);
+}
+
+.script-panel-number {
+  margin: 0;
+  padding-block-start: 0.3rem;
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wp--preset--color--ink-muted);
+}
+
+.script-panel.is-undescribed .script-panel-number {
+  color: var(--wp--preset--color--amber);
+}
+
+.script-panel-description {
+  margin: 0;
+  font-size: var(--wp--preset--font-size--reading);
+  line-height: 1.6;
+  color: var(--wp--preset--color--ink);
+}
+
+.script-panel-lettering:not(:empty) {
+  margin-block-start: var(--wp--preset--spacing--3);
+}
+
+/* Adding lettering, shown while the panel is selected: a small dashed
+   button in the words' column. */
+.script-panel-lettering > .block-list-appender {
+  position: static;
+  grid-column: 3;
+  margin: 0;
+}
+
+.script-panel-lettering
+  > .block-list-appender
+  .block-editor-button-block-appender {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--wp--preset--color--ink-muted);
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--wp--preset--color--line-strong);
+  outline-offset: -1px;
+}
+
+.script-panel-lettering
+  > .block-list-appender
+  .block-editor-button-block-appender:is(:hover, :focus-visible) {
+  color: var(--wp--preset--color--cyan);
+  outline-color: var(--wp--preset--color--cyan);
+}
+
+/*
+ * Lettering (Dialogue, Caption, SFX), as a comic script sets it out: the
+ * lettering number, the label ("VOSS (OFF):", "CAPTION:", "SFX:"), then the
+ * words. The blocks share these rows; Dialogue adds its own (in a screenplay
+ * scene it's laid out differently).
+ */
+/* One grid for the panel's lettering, so its words line up in a column as
+   wide as the longest label. Each row takes the columns as a subgrid. */
+.script-panel-lettering {
+  display: grid;
+  grid-template-columns: 1.5rem max-content minmax(0, 1fr) auto;
+  gap: var(--wp--preset--spacing--2) var(--wp--preset--spacing--3);
+}
+
+.script-panel-lettering > * {
+  grid-column: 1 / -1;
+}
+
+.script-letter {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  margin: 0;
+}
+
+.script-letter-number {
+  font: var(--twilight-label);
+  text-align: end;
+  color: var(--wp--preset--color--ink-muted);
+}
+
+.script-letter .script-letter-label {
+  margin: 0;
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wp--preset--color--ink);
+}
+
+.script-letter .script-letter-text {
+  margin: 0;
+  font-size: var(--wp--preset--font-size--reading);
+  line-height: 1.6;
+  color: var(--wp--preset--color--ink);
+}
+
+/* A balloon too long for the art. */
+.script-letter-warning {
+  font: var(--twilight-label);
+  color: var(--wp--preset--color--amber);
+}
+
+.script-sfx .script-sfx-sound {
+  margin: 0;
+  font-family: var(--wp--preset--font-family--display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.script-sfx .script-sfx-note {
+  margin: var(--wp--preset--spacing--1) 0 0;
+  font-size: var(--wp--preset--font-size--body);
+  font-style: italic;
+  color: var(--wp--preset--color--ink-muted);
+}

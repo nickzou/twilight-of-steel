@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/script-page",
+  "title": "Script page",
+  "category": "text",
+  "icon": "media-text",
+  "description": "A page of a comic script: its panels, in reading order. Pages and panels are numbered by their place in the script.",
+  "keywords": ["comic", "script", "page"],
+  "textdomain": "twilight-of-steel-core",
+  "allowedBlocks": ["twilight/script-panel"],
+  "attributes": {},
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
+}
