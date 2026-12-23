@@ -1,0 +1,12 @@
+/*
+ * The admin screens' own styles: the plugin's meta boxes and settings, such
+ * as a comic chapter's Scripts box (views/admin/). Loaded on every admin
+ * screen (inc/admin.php), not on the site or in the editor's canvas.
+ */
+
+/* A script's Format panel (assets/js/script-editor.js): the format, any
+   notice, and a comic script's chapter, spaced apart. */
+.twilight-script-format {
+  display: grid;
+  gap: 16px;
+}

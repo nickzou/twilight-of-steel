@@ -16,7 +16,7 @@
   const { ComboboxControl, Notice, RadioControl } = wp.components;
   const { dispatch, select, useDispatch, useSelect } = wp.data;
   const { PluginDocumentSettingPanel } = wp.editor;
-  const { createElement: h, Fragment, useEffect, useState } = wp.element;
+  const { createElement: h, useEffect, useState } = wp.element;
   const { __ } = wp.i18n;
   const { registerPlugin } = wp.plugins;
   const { formats, default: fallback } = window.twilightScriptFormats;
@@ -98,8 +98,8 @@
     };
 
     return h(
-      Fragment,
-      null,
+      "div",
+      { className: "twilight-script-format" },
       h(RadioControl, {
         label: __("Format", "twilight-of-steel-core"),
         hideLabelFromVision: true,
