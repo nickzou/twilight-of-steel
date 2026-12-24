@@ -6,6 +6,9 @@
 // still empty, or still just its old format's starting template, is reset to
 // the new format's template. Anything written already is kept as it is.
 //
+// A format can bring its own canvas styles (a novel draft's page), added
+// while it's chosen and taken away when it isn't.
+//
 // Comic scripts also pick the comic chapter they become.
 (() => {
   const {
@@ -41,9 +44,19 @@
     );
   };
 
+  // Marks the canvas styles this file adds, so a switch can take them out.
+  const STYLES = "twilight-script-format";
+
   const applyFormat = (slug, fillIfUnwritten) => {
+    const styles = (
+      select("core/editor").getEditorSettings().styles ?? []
+    ).filter((style) => style.source !== STYLES);
+    if (formats[slug].css) {
+      styles.push({ css: formats[slug].css, source: STYLES });
+    }
     dispatch("core/editor").updateEditorSettings({
       allowedBlockTypes: formats[slug].blocks,
+      styles,
     });
     if (fillIfUnwritten) {
       dispatch("core/block-editor").resetBlocks(

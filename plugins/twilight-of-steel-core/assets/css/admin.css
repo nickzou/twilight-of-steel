@@ -10,3 +10,48 @@
   display: grid;
   gap: 16px;
 }
+
+/* A novel draft's Word count panel (assets/js/novel-word-count.js): the
+   total, then a row per chapter with its count at the right. */
+.twilight-word-count-total {
+  margin: 0 0 12px;
+}
+
+.twilight-word-count-total strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.twilight-word-count-chapters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.twilight-word-count-chapter {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 0;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-block-start: 1px solid #e0e0e0;
+}
+
+button.twilight-word-count-chapter {
+  cursor: pointer;
+}
+
+button.twilight-word-count-chapter:is(:hover, :focus-visible) {
+  color: var(--wp-admin-theme-color);
+}
+
+.twilight-word-count-number {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: #757575;
+}

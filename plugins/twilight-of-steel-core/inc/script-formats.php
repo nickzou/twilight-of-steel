@@ -2,7 +2,8 @@
 
 // The script formats, and what each one is written in. A format lists its
 // blocks (the editor offers a script only its format's blocks) and the
-// template a new script of that format starts from. Where blocks may go
+// template a new script of that format starts from, and may name a
+// stylesheet for the editor's canvas (editor_style). Where blocks may go
 // inside one another is up to each block's block.json "parent".
 //
 // A format whose blocks aren't built yet falls back to paragraphs, so the
@@ -40,6 +41,8 @@ function twilight_script_formats(): array
                 ['core/heading', ['level' => 2, 'placeholder' => __('Chapter one', 'twilight-of-steel-core')]],
                 ['core/paragraph'],
             ],
+            // Core blocks are styled for the site, so prose gets a page of its own.
+            'editor_style' => 'assets/css/novel-editor.css',
         ],
     ];
 }
@@ -61,11 +64,15 @@ function twilight_script_formats_available(): array
         }
 
         $term = get_term_by('slug', $slug, 'script_format');
+        $style = isset($format['editor_style']) ? dirname(__DIR__) . '/' . $format['editor_style'] : '';
         $formats[$slug] = [
             'label' => $format['label'],
             'term' => $term ? $term->term_id : 0,
             'blocks' => $blocks,
             'template' => $template,
+            // The format's own canvas styles, which the editor adds while the
+            // format is chosen.
+            'css' => $style && is_readable($style) ? (string) file_get_contents($style) : '',
         ];
     }
 
@@ -96,8 +103,9 @@ add_filter('allowed_block_types_all', function (array|bool $allowed, WP_Block_Ed
 }, 20, 2);
 
 // The script editor's sidebar: the format picker, the chapter link, and
-// switching the allowed blocks and template when the format changes. See
-// assets/js/script-editor.js.
+// switching the allowed blocks, template and canvas styles when the format
+// changes (assets/js/script-editor.js); and a novel draft's word count
+// (assets/js/novel-word-count.js).
 add_action('enqueue_block_editor_assets', function () {
     if (get_current_screen()?->post_type !== 'script') {
         return;
@@ -118,5 +126,14 @@ add_action('enqueue_block_editor_assets', function () {
             'default' => 'comic',
         ]) . ';',
         'before'
+    );
+
+    $file = dirname(__DIR__) . '/assets/js/novel-word-count.js';
+    wp_enqueue_script(
+        'twilight-novel-word-count',
+        plugins_url('assets/js/novel-word-count.js', __DIR__),
+        ['twilight-script-editor', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins'],
+        (string) filemtime($file),
+        true
     );
 });
