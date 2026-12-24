@@ -1,0 +1,112 @@
+/*
+ * A screenplay, in the editor only, set as a screenplay page is: one
+ * typewriter face, a 60-character line, a blank line between elements,
+ * and dialogue indented from the action. Scene numbers sit in the margin
+ * beside each scene's heading. Dialogue's indents are in
+ * ../script-dialogue/editor.css.
+ */
+.scene {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 60ch);
+  gap: var(--wp--preset--spacing--3);
+  margin: 0;
+  font-family: var(--wp--preset--font-family--mono);
+  font-size: var(--wp--preset--font-size--body);
+  line-height: 1.5;
+  color: var(--wp--preset--color--ink);
+}
+
+.scene + .scene {
+  margin-block-start: var(--wp--preset--spacing--8);
+}
+
+.scene-number {
+  font: var(--twilight-label);
+  font-weight: 600;
+  line-height: inherit;
+  text-align: end;
+  color: var(--wp--preset--color--ink-muted);
+}
+
+.scene .scene-body > * {
+  margin-block: 0;
+}
+
+.scene .scene-body > * + * {
+  margin-block-start: 1.5em;
+}
+
+/* The slug line: capitals, and INT./EXT. as a button that cycles. */
+.scene .scene-heading {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.scene-heading-place {
+  margin: 0 1ch 0 0;
+  padding: 0;
+  font: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.scene-heading-place.is-empty {
+  color: var(--wp--preset--color--ink-muted);
+}
+
+.scene-heading-place:is(:hover, :focus-visible) {
+  color: var(--wp--preset--color--cyan);
+}
+
+.scene .script-transition {
+  text-align: end;
+  text-transform: uppercase;
+}
+
+/* Adding to the scene: a quiet dashed row under its last element. */
+.scene-body > .block-list-appender {
+  position: static;
+  margin-block-start: 1.5em;
+}
+
+.scene-body > .block-list-appender .block-editor-button-block-appender {
+  min-height: 2rem;
+  padding: 0;
+  color: var(--wp--preset--color--ink-muted);
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--wp--preset--color--line-strong);
+  outline-offset: -1px;
+}
+
+.scene-body
+  > .block-list-appender
+  .block-editor-button-block-appender:is(:hover, :focus-visible) {
+  color: var(--wp--preset--color--cyan);
+  outline-color: var(--wp--preset--color--cyan);
+}
+
+/* Adding a scene after the last, shown when nothing is selected: the same
+   quiet dashed button, in place of the editor's heavy box. Only in scripts
+   of this format, found by the blocks at their root. */
+.is-root-container:has(> .scene)
+  > .block-list-appender
+  .block-editor-button-block-appender {
+  min-height: 2rem;
+  padding: 0;
+  color: var(--wp--preset--color--ink-muted);
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--wp--preset--color--line-strong);
+  outline-offset: -1px;
+}
+
+.is-root-container:has(> .scene)
+  > .block-list-appender
+  .block-editor-button-block-appender:is(:hover, :focus-visible) {
+  color: var(--wp--preset--color--cyan);
+  outline-color: var(--wp--preset--color--cyan);
+}

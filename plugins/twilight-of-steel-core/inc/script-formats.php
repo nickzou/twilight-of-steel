@@ -31,7 +31,7 @@ function twilight_script_formats(): array
                 'twilight/script-transition',
                 'twilight/script-dialogue',
             ],
-            'template' => [['twilight/scene', [], [['twilight/scene-heading']]]],
+            'template' => [['twilight/scene', [], [['twilight/scene-heading'], ['twilight/script-action']]]],
         ],
         'novel' => [
             'label' => __('Novel draft', 'twilight-of-steel-core'),

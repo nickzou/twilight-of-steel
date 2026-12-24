@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "category": "text",
+  "textdomain": "twilight-of-steel-core",
+  "name": "twilight/scene-heading",
+  "title": "Scene heading",
+  "icon": "location",
+  "description": "Where and when a scene happens: INT. FLAGSHIP BRIDGE – NIGHT. Without INT. or EXT., a secondary heading within the scene.",
+  "keywords": ["slug", "slugline", "screenplay"],
+  "parent": ["twilight/scene"],
+  "attributes": {
+    "place": {
+      "type": "string",
+      "enum": ["int", "ext", "int-ext", ""],
+      "default": "int"
+    },
+    "location": {
+      "type": "string",
+      "default": ""
+    },
+    "time": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js"
+}

@@ -70,3 +70,25 @@
   color: var(--wp--preset--color--cyan);
   outline-color: var(--wp--preset--color--cyan);
 }
+
+/* Adding a page after the last, shown when nothing is selected: the same
+   quiet dashed button, in place of the editor's heavy box. Only in scripts
+   of this format, found by the blocks at their root. */
+.is-root-container:has(> .script-page)
+  > .block-list-appender
+  .block-editor-button-block-appender {
+  min-height: 2rem;
+  padding: 0;
+  color: var(--wp--preset--color--ink-muted);
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--wp--preset--color--line-strong);
+  outline-offset: -1px;
+}
+
+.is-root-container:has(> .script-page)
+  > .block-list-appender
+  .block-editor-button-block-appender:is(:hover, :focus-visible) {
+  color: var(--wp--preset--color--cyan);
+  outline-color: var(--wp--preset--color--cyan);
+}
