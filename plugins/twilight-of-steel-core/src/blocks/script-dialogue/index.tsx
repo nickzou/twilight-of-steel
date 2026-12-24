@@ -5,6 +5,11 @@
 // then "VOSS (OFF):" and the line, warning when a balloon runs long. In a
 // screenplay scene it's a centred character cue, an optional parenthetical
 // and the line beneath. Each setting offers its own deliveries.
+//
+// The speaker can be a Codex character, picked in the sidebar or typed in
+// full. A linked line shows the character's current name, so renaming the
+// entry renames every line they speak; a name the Codex doesn't know (AIDE,
+// CROWD) is kept as typed.
 
 import {
   InspectorControls,
@@ -16,7 +21,12 @@ import {
   type BlockEditProps,
   registerBlockType,
 } from "@wordpress/blocks";
-import { PanelBody, SelectControl } from "@wordpress/components";
+import {
+  ComboboxControl,
+  ExternalLink,
+  PanelBody,
+  SelectControl,
+} from "@wordpress/components";
 import { __, sprintf } from "@wordpress/i18n";
 import {
   MOST_WORDS,
@@ -25,6 +35,7 @@ import {
   wordCount,
 } from "../script-panel/lettering";
 import metadata from "./block.json";
+import { findCharacter, useCharacters } from "./characters";
 import "./editor.css";
 
 type Delivery =
@@ -38,6 +49,7 @@ type Delivery =
 
 type Attributes = {
   speaker: string;
+  character: number;
   text: string;
   delivery: Delivery;
   parenthetical: string;
@@ -98,7 +110,12 @@ function Edit({
   setAttributes,
   isSelected,
 }: BlockEditProps<Attributes>) {
-  const { speaker, text, delivery, parenthetical } = attributes;
+  const { speaker, character, text, delivery, parenthetical } = attributes;
+  const cast = useCharacters();
+  const linked = character ? cast?.find((c) => c.id === character) : undefined;
+  // The linked character's name as the Codex has it now; the stored speaker
+  // until the cast loads, or if the entry has gone.
+  const name = linked?.name ?? speaker;
   const { setting, number } = useLettering(clientId);
   const deliveries = DELIVERIES[setting ?? "panel"];
   const mark = deliveries.find((d) => d.value === delivery)?.mark ?? "";
@@ -115,11 +132,17 @@ function Edit({
         tagName="span"
         className="script-dialogue-speaker"
         aria-label={__("Speaker", "twilight-of-steel-core")}
-        value={speaker}
+        value={name}
         allowedFormats={[]}
         withoutInteractiveFormatting
         placeholder={__("Speaker", "twilight-of-steel-core")}
-        onChange={(value: string) => setAttributes({ speaker: value })}
+        onChange={(value: string) =>
+          // A typed name links to the character it names, and only them.
+          setAttributes({
+            speaker: value,
+            character: findCharacter(cast, value)?.id ?? 0,
+          })
+        }
       />
       {mark && <span className="script-dialogue-mark"> ({mark})</span>}
       {setting !== "scene" && ":"}
@@ -141,6 +164,37 @@ function Edit({
   return (
     <div {...blockProps}>
       <InspectorControls>
+        <PanelBody title={__("Speaker", "twilight-of-steel-core")}>
+          <ComboboxControl
+            __next40pxDefaultSize
+            label={__("Character", "twilight-of-steel-core")}
+            help={
+              linked ? (
+                <ExternalLink href={linked.link}>
+                  {__("Open their Codex entry", "twilight-of-steel-core")}
+                </ExternalLink>
+              ) : (
+                __(
+                  "Pick someone from the Codex, or type any name on the line.",
+                  "twilight-of-steel-core",
+                )
+              )
+            }
+            value={linked ? String(linked.id) : null}
+            options={(cast ?? []).map((c) => ({
+              value: String(c.id),
+              label: c.name || __("(no name)", "twilight-of-steel-core"),
+            }))}
+            onChange={(value) => {
+              const picked = cast?.find((c) => String(c.id) === value);
+              setAttributes(
+                picked
+                  ? { character: picked.id, speaker: picked.name }
+                  : { character: 0, speaker: name },
+              );
+            }}
+          />
+        </PanelBody>
         <PanelBody title={__("Delivery", "twilight-of-steel-core")}>
           <SelectControl
             __next40pxDefaultSize

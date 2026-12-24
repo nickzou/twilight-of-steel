@@ -14,6 +14,10 @@
       "type": "string",
       "default": ""
     },
+    "character": {
+      "type": "integer",
+      "default": 0
+    },
     "text": {
       "type": "string",
       "default": ""
