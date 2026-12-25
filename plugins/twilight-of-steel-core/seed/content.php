@@ -55,6 +55,24 @@ $paragraphs = fn (string ...$texts) => implode("\n\n", array_map(
     $texts
 ));
 
+// A script block (src/blocks/script-*, scene*): attributes in the comment,
+// and nothing else stored, so a leaf is self-closing and a container just
+// wraps its inner blocks. A Codex token in the attributes becomes an ID.
+$block = function (string $name, array $attrs = [], array $inner = []): string {
+    $open = "wp:twilight/{$name}" . ($attrs ? ' ' . serialize_block_attributes($attrs) : '');
+
+    return $inner
+        ? "<!-- {$open} -->\n" . implode("\n", $inner) . "\n<!-- /wp:twilight/{$name} -->"
+        : "<!-- {$open} /-->";
+};
+
+// Core blocks for a novel draft, as the editor saves them.
+$prose = [
+    'chapter' => fn (string $title) => "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">{$title}</h2>\n<!-- /wp:heading -->",
+    'break' => "<!-- wp:separator -->\n<hr class=\"wp-block-separator has-alpha-channel-opacity\"/>\n<!-- /wp:separator -->",
+    'quote' => fn (string $text) => "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><!-- wp:paragraph -->\n<p>{$text}</p>\n<!-- /wp:paragraph --></blockquote>\n<!-- /wp:quote -->",
+];
+
 $event = fn (string $date, string $title, string $text, ?string $entry = null) => sprintf(
     '<!-- wp:twilight/timeline-event %s --><!-- wp:paragraph --><p>%s</p><!-- /wp:paragraph --><!-- /wp:twilight/timeline-event -->',
     // The entry token goes in quoted, and comes out as a number.
@@ -207,6 +225,102 @@ return [
                     $panel('panel-tall', 2, '2/3')
                 ),
             ],
+        ],
+    ],
+
+    // Scripts (inc/scripts.php), private to editors: one of each format.
+    // A comic script names its chapter as "<volume slug>/<number>".
+    'scripts' => [
+        [
+            'title' => 'The Pass: script',
+            'format' => 'comic',
+            'chapter' => 'volume-1/1',
+            'content' => fn () => implode("\n\n", [
+                $block('script-note', ['text' => 'Follows the chapter as drawn. Keep the palette cold until the torch on page 3.']),
+                $block('script-page', [], [
+                    $block('script-panel', ['description' => 'Wide establishing shot. The mountain pass at dusk, buried in snow. A watchtower on the ridge, one window lit.'], [
+                        $block('script-caption', ['kind' => 'setting', 'text' => 'The Pass Watch. The last week of autumn.']),
+                        $block('script-dialogue', ['speaker' => 'Aldric Vane', 'character' => '{id:codex:aldric-vane}', 'delivery' => 'off', 'text' => 'The pass is closed. Nobody crosses before the thaw.']),
+                    ]),
+                    $block('script-panel', ['description' => 'Inside the tower. ALDRIC, fifties, grey-bearded, in a worn Watch cloak, warms his hands at a brazier.'], [
+                        $block('script-dialogue', ['speaker' => 'Sentry', 'delivery' => 'off', 'text' => 'Captain. There’s a light on the road.']),
+                    ]),
+                    $block('script-panel', ['description' => 'Close on Aldric’s face, lit from below. He doesn’t look up.'], [
+                        $block('script-dialogue', ['speaker' => 'Aldric Vane', 'character' => '{id:codex:aldric-vane}', 'text' => 'There’s always a light on the road. It’s the snow.']),
+                        $block('script-note', ['text' => 'Does the sentry get a name in chapter 2?']),
+                    ]),
+                ]),
+                $block('script-page', [], [
+                    $block('script-panel', ['description' => 'The reveal, after the page turn. Through the arrow slit: a lone RIDER far below, pushing a horse through chest-deep snow, torch held high.'], [
+                        $block('script-caption', ['text' => 'Nobody crosses before the thaw. Somebody always tries.']),
+                        $block('script-sfx', ['text' => 'HHOOOOOO', 'note' => 'The wind, right across the panel.']),
+                    ]),
+                    $block('script-panel', ['description' => 'Aldric at the slit now, cloak half on.'], [
+                        $block('script-dialogue', ['speaker' => 'Aldric Vane', 'character' => '{id:codex:aldric-vane}', 'delivery' => 'whisper', 'text' => 'Fool.']),
+                        $block('script-dialogue', ['speaker' => 'Aldric Vane', 'character' => '{id:codex:aldric-vane}', 'delivery' => 'thought', 'text' => 'Forty knights held this pass once.']),
+                    ]),
+                    $block('script-panel', ['description' => 'Long strip. The rider’s torch gutters out. Only snow.'], [
+                        $block('script-sfx', ['text' => 'fsst']),
+                    ]),
+                ]),
+                $block('script-page', [], [
+                    $block('script-panel', ['description' => 'Full page. Aldric takes the tower stairs two at a time, torch in hand, the bell rope swinging behind him.'], [
+                        $block('script-sfx', ['text' => 'DONG  DONG', 'note' => 'The bell, big, behind everything.']),
+                        $block('script-dialogue', ['speaker' => 'Aldric Vane', 'character' => '{id:codex:aldric-vane}', 'delivery' => 'burst', 'text' => 'Open the gate!']),
+                        $block('script-dialogue', ['speaker' => 'Sentry', 'delivery' => 'off', 'text' => 'Captain, if we open the gate in this we lose the fire, the horses and likely the tower, and the Compact will want to know why we did it for one rider.']),
+                        $block('script-caption', ['kind' => 'editorial', 'text' => 'Continued in “Thaw”.']),
+                    ]),
+                ]),
+            ]),
+        ],
+        [
+            'title' => 'Ironhold Gates: screenplay',
+            'format' => 'screenplay',
+            'content' => fn () => implode("\n\n", [
+                $block('scene', [], [
+                    $block('scene-heading', ['place' => 'ext', 'location' => 'Ironhold gates', 'time' => 'Dawn']),
+                    $block('script-action', ['text' => 'Snow drifts against iron gates three storeys high. ALDRIC VANE, travel-worn, stands before them beside the RIDER from the pass, now wrapped in a Watch cloak.']),
+                    $block('script-dialogue', ['speaker' => 'Gatekeeper', 'delivery' => 'off', 'text' => 'State your hold.']),
+                    $block('script-dialogue', ['speaker' => 'Aldric Vane', 'character' => '{id:codex:aldric-vane}', 'text' => 'The Pass Watch.']),
+                    $block('script-dialogue', ['speaker' => 'Gatekeeper', 'delivery' => 'off', 'parenthetical' => '(laughing)', 'text' => 'There’s no Pass Watch. Not since the Long Winter.']),
+                    $block('script-note', ['text' => 'Does the gatekeeper know Aldric? Decide before chapter 2.']),
+                    $block('script-action', ['text' => 'Aldric pulls back his hood. A long silence. Then, somewhere inside, a chain begins to turn.']),
+                    $block('script-transition', ['transition' => 'cut']),
+                ]),
+                $block('scene', [], [
+                    $block('scene-heading', ['place' => 'int', 'location' => 'Compact Hall', 'time' => 'Continuous']),
+                    $block('script-action', ['text' => 'A long hall of iron and candle smoke. The hold-families’ seats are empty, all but one.']),
+                    $block('script-dialogue', ['speaker' => 'Narrator', 'delivery' => 'vo', 'text' => 'Ironhold had not opened its gates in a hundred years. It opened them for him.']),
+                    $block('scene-heading', ['place' => '', 'location' => 'The high seat']),
+                    $block('script-action', ['text' => 'A figure in the high seat rises.']),
+                    $block('script-transition', ['transition' => 'fade-out']),
+                ]),
+            ]),
+        ],
+        [
+            'title' => 'The Long Winter: draft',
+            'format' => 'novel',
+            'content' => fn () => implode("\n\n", [
+                $prose['chapter']('The Last Watch'),
+                $paragraphs(
+                    'Snow came early to the Reaches that year, and it came hard. By the last week of autumn the road through the pass was a white trench between two walls of white, and the Watch had stopped pretending it would clear.',
+                    'Aldric Vane kept the brazier lit anyway. Forty knights had held the tower once. Now there were three, and a boy from Ironhold who called him captain because nobody had told him not to.',
+                    'The light on the road came an hour after dark.'
+                ),
+                $prose['break'],
+                $paragraphs(
+                    'He did not ring the bell at first. He watched the torch climb, and gutter, and climb again, and he thought about how far a horse could go in snow like that before it lay down and did not get up.',
+                    'Then the torch went out, and he was on the stairs before he had decided anything at all.'
+                ),
+                $block('script-note', ['text' => 'Too quick? Let him argue with himself a beat longer.']),
+                $prose['chapter']('Ironhold'),
+                $paragraphs(
+                    'The gates of Ironhold were three storeys of black iron, and they had not opened for a stranger in a hundred years.',
+                    'Aldric knew the words carved over them. Every child in the Reaches did.'
+                ),
+                $prose['quote']('What the hold makes, the hold keeps.'),
+                $paragraphs('He had come to ask them to give something away.'),
+            ]),
         ],
     ],
 
