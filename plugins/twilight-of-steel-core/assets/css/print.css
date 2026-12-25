@@ -1,7 +1,7 @@
 /*
  * A script's printable version (inc/script-print.php, views/print/). On
- * screen it's a sheet of paper with a bar above it; printed, just the
- * script. Each format keeps to the conventions of the people it's handed to:
+ * screen it's the script on a white page, a sheet's width with a sheet's
+ * margins, below a bar to print it; printed, just the script. Each format keeps to the conventions of the people it's handed to:
  *
  * - Comic: a page of the comic on each sheet, lettering numbered across the
  *   page.
@@ -75,7 +75,7 @@
 
 .script-print-page {
   margin: 0;
-  background: #d4d7db;
+  background: #fff;
   color: #000;
 }
 
@@ -122,10 +122,8 @@
   box-sizing: border-box;
   width: 8.5in;
   max-width: 100%;
-  margin: 2rem auto;
+  margin: 0 auto;
   padding: 1in;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
   font:
     12pt / 1.2 "Courier Prime",
     "Courier New",
@@ -170,10 +168,6 @@
 }
 
 @media print {
-  .script-print-page {
-    background: none;
-  }
-
   .script-print-bar {
     display: none;
   }
@@ -182,7 +176,6 @@
     width: auto;
     margin: 0;
     padding: 0;
-    box-shadow: none;
   }
 
   .script-print-title {
