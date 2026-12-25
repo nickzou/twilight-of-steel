@@ -30,7 +30,6 @@ type BlockEditorStore = {
   getBlockRootClientId: (clientId: string) => string | null;
   getBlockOrder: (rootClientId?: string | null) => string[];
   getBlockName: (clientId: string) => string | null;
-  getBlockCount: (clientId: string) => number;
   hasSelectedInnerBlock: (clientId: string, deep?: boolean) => boolean;
 };
 
@@ -43,7 +42,11 @@ function Edit({ clientId, isSelected }: BlockEditProps<Record<string, never>>) {
         .filter((id) => editor.getBlockName(id) === metadata.name);
       return {
         number: pages.indexOf(clientId) + 1,
-        panels: editor.getBlockCount(clientId),
+        // Panels only: notes on the page don't count.
+        panels: editor
+          .getBlockOrder(clientId)
+          .filter((id) => editor.getBlockName(id) === "twilight/script-panel")
+          .length,
         inside: editor.hasSelectedInnerBlock(clientId, true),
       };
     },

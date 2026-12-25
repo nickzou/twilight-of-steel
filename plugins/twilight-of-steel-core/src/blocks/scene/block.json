@@ -12,7 +12,8 @@
     "twilight/scene-heading",
     "twilight/script-action",
     "twilight/script-dialogue",
-    "twilight/script-transition"
+    "twilight/script-transition",
+    "twilight/script-note"
   ],
   "attributes": {},
   "supports": {

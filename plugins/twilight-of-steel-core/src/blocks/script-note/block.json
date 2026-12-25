@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/script-note",
+  "title": "Note",
+  "category": "text",
+  "icon": "sticky",
+  "description": "A note to yourself or the artist, kept beside the script but not part of it: not counted, numbered or printed.",
+  "keywords": ["note", "comment", "todo", "reminder", "aside"],
+  "textdomain": "twilight-of-steel-core",
+  "attributes": {
+    "text": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
+}

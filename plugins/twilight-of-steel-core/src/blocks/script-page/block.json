@@ -8,7 +8,7 @@
   "description": "A page of a comic script: its panels, in reading order. Pages and panels are numbered by their place in the script.",
   "keywords": ["comic", "script", "page"],
   "textdomain": "twilight-of-steel-core",
-  "allowedBlocks": ["twilight/script-panel"],
+  "allowedBlocks": ["twilight/script-panel", "twilight/script-note"],
   "attributes": {},
   "supports": {
     "html": false,

@@ -36,13 +36,15 @@ export function useLettering(clientId: string): {
         return { setting: null, number: 0 };
       }
 
-      // Panels hold only lettering, so every block in the panels before
-      // this one counts.
+      // Every block in the panels before this one counts, apart from
+      // writer's notes, which aren't lettering.
+      const isLettering = (id: string) =>
+        editor.getBlockName(id) !== "twilight/script-note";
       let number = 0;
-      for (const panel of editor.getBlockOrder(
-        editor.getBlockRootClientId(parent),
-      )) {
-        const lettering = editor.getBlockOrder(panel);
+      for (const panel of editor
+        .getBlockOrder(editor.getBlockRootClientId(parent))
+        .filter((id) => editor.getBlockName(id) === "twilight/script-panel")) {
+        const lettering = editor.getBlockOrder(panel).filter(isLettering);
         if (panel === parent) {
           number += lettering.indexOf(clientId) + 1;
           break;

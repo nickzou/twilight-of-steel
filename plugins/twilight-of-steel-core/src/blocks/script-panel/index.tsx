@@ -27,7 +27,9 @@ type Attributes = {
 
 // The parts of the block editor store used here.
 type BlockEditorStore = {
-  getBlockIndex: (clientId: string) => number;
+  getBlockRootClientId: (clientId: string) => string | null;
+  getBlockOrder: (rootClientId?: string | null) => string[];
+  getBlockName: (clientId: string) => string | null;
   hasSelectedInnerBlock: (clientId: string, deep?: boolean) => boolean;
 };
 
@@ -42,7 +44,12 @@ function Edit({
     (select) => {
       const editor = select(blockEditorStore) as unknown as BlockEditorStore;
       return {
-        number: editor.getBlockIndex(clientId) + 1,
+        // Counting panels only, so a note between them doesn't count.
+        number:
+          editor
+            .getBlockOrder(editor.getBlockRootClientId(clientId))
+            .filter((id) => editor.getBlockName(id) === metadata.name)
+            .indexOf(clientId) + 1,
         inside: editor.hasSelectedInnerBlock(clientId, true),
       };
     },

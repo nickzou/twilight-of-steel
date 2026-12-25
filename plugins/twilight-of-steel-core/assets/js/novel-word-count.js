@@ -1,6 +1,7 @@
 // A novel draft's word count (inc/script-formats.php): the whole draft, then
 // each chapter. A chapter runs from one level-2 heading to the next, and its
-// row jumps to it. Headings aren't counted, only what's written under them.
+// row jumps to it. Headings aren't counted, only what's written under them,
+// and nor are writer's notes.
 //
 // Counts are kept per block, so typing recounts only the paragraph that
 // changed, however long the draft.
@@ -26,7 +27,8 @@
     let count = counted.get(block.attributes);
     if (count === undefined) {
       count =
-        block.name === "core/heading"
+        // Headings are titles, and notes aren't part of the draft.
+        block.name === "core/heading" || block.name === "twilight/script-note"
           ? 0
           : words(block.attributes.content) + words(block.attributes.citation);
       counted.set(block.attributes, count);

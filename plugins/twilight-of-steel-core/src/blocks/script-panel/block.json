@@ -12,7 +12,8 @@
   "allowedBlocks": [
     "twilight/script-dialogue",
     "twilight/script-caption",
-    "twilight/script-sfx"
+    "twilight/script-sfx",
+    "twilight/script-note"
   ],
   "attributes": {
     "description": {

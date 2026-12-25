@@ -20,6 +20,7 @@ function twilight_script_formats(): array
                 'twilight/script-dialogue',
                 'twilight/script-caption',
                 'twilight/script-sfx',
+                'twilight/script-note',
             ],
             'template' => [['twilight/script-page', [], [['twilight/script-panel']]]],
         ],
@@ -31,12 +32,13 @@ function twilight_script_formats(): array
                 'twilight/script-action',
                 'twilight/script-transition',
                 'twilight/script-dialogue',
+                'twilight/script-note',
             ],
             'template' => [['twilight/scene', [], [['twilight/scene-heading'], ['twilight/script-action']]]],
         ],
         'novel' => [
             'label' => __('Novel draft', 'twilight-of-steel-core'),
-            'blocks' => ['core/paragraph', 'core/heading', 'core/separator', 'core/quote', 'core/list', 'core/list-item'],
+            'blocks' => ['core/paragraph', 'core/heading', 'core/separator', 'core/quote', 'core/list', 'core/list-item', 'twilight/script-note'],
             'template' => [
                 ['core/heading', ['level' => 2, 'placeholder' => __('Chapter one', 'twilight-of-steel-core')]],
                 ['core/paragraph'],
@@ -104,7 +106,8 @@ add_filter('allowed_block_types_all', function (array|bool $allowed, WP_Block_Ed
 
 // The script editor's sidebar: the format picker, the chapter link, and
 // switching the allowed blocks, template and canvas styles when the format
-// changes (assets/js/script-editor.js); and a novel draft's word count
+// changes (assets/js/script-editor.js); the list of writer's notes
+// (assets/js/script-notes.js); and a novel draft's word count
 // (assets/js/novel-word-count.js).
 add_action('enqueue_block_editor_assets', function () {
     if (get_current_screen()?->post_type !== 'script') {
@@ -126,6 +129,15 @@ add_action('enqueue_block_editor_assets', function () {
             'default' => 'comic',
         ]) . ';',
         'before'
+    );
+
+    $file = dirname(__DIR__) . '/assets/js/script-notes.js';
+    wp_enqueue_script(
+        'twilight-script-notes',
+        plugins_url('assets/js/script-notes.js', __DIR__),
+        ['wp-block-editor', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins'],
+        (string) filemtime($file),
+        true
     );
 
     $file = dirname(__DIR__) . '/assets/js/novel-word-count.js';
