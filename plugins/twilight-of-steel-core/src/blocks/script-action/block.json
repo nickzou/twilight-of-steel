@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "category": "text",
+  "textdomain": "twilight-of-steel-core",
+  "name": "twilight/script-action",
+  "title": "Action",
+  "icon": "editor-paragraph",
+  "description": "What we see and hear, in the present tense.",
+  "keywords": ["screenplay", "description", "direction"],
+  "parent": ["twilight/scene"],
+  "attributes": {
+    "text": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false,
+    "splitting": true
+  },
+  "editorScript": "file:./index.js"
+}

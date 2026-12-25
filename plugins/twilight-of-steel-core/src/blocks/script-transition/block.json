@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "category": "text",
+  "textdomain": "twilight-of-steel-core",
+  "name": "twilight/script-transition",
+  "title": "Transition",
+  "icon": "controls-skipforward",
+  "description": "How one scene gives way to the next: CUT TO:, DISSOLVE TO:, FADE OUT.",
+  "keywords": ["screenplay", "cut", "fade"],
+  "parent": ["twilight/scene"],
+  "attributes": {
+    "transition": {
+      "type": "string",
+      "enum": ["cut", "dissolve", "smash", "match", "fade-out", "fade-black"],
+      "default": "cut"
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js"
+}

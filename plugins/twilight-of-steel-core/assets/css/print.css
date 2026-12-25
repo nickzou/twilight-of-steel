@@ -1,0 +1,413 @@
+/*
+ * A script's printable version (inc/script-print.php, views/print/). On
+ * screen it's the script on a white page, a sheet's width with a sheet's
+ * margins, below a bar to print it; printed, just the script. Each format keeps to the conventions of the people it's handed to:
+ *
+ * - Comic: a page of the comic on each sheet, lettering numbered across the
+ *   page.
+ * - Screenplay: US Letter, 12pt Courier, the standard margins and indents
+ *   (dialogue 2.5in from the paper's left edge, cues 3.7in, parentheticals
+ *   3.1in), scene numbers in both margins.
+ * - Novel: a manuscript, double-spaced in 12pt Times, chapters starting a
+ *   third of the way down a new sheet.
+ *
+ * Measurements are in inches and points, since they're for paper.
+ */
+
+@page {
+  margin: 1in;
+
+  @top-right {
+    content: counter(page);
+    font:
+      12pt "Courier Prime",
+      "Courier New",
+      Courier,
+      monospace;
+  }
+}
+
+/* The script sits 1.5in from the left edge and 1in from the right: the page
+   margins plus .is-screenplay's padding, which leaves room inside the page
+   for the scene numbers, as Chrome doesn't print into the margins. */
+@page screenplay {
+  size: letter;
+  margin: 1in 0.5in 1in 0.75in;
+
+  @top-right {
+    content: counter(page) ".";
+  }
+}
+
+@page novel {
+  @top-right {
+    font-family: "Times New Roman", Times, serif;
+  }
+}
+
+/* The title page isn't numbered or counted: the script starts on page 1. A
+   named page outranks :first, so each format's is named too. */
+@page :first {
+  counter-increment: page 0;
+
+  @top-right {
+    content: none;
+  }
+}
+
+@page screenplay:first {
+  counter-increment: page 0;
+
+  @top-right {
+    content: none;
+  }
+}
+
+@page novel:first {
+  counter-increment: page 0;
+
+  @top-right {
+    content: none;
+  }
+}
+
+/* The page on screen */
+
+.script-print-page {
+  margin: 0;
+  background: #fff;
+  color: #000;
+}
+
+.script-print-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #b8bcc2;
+  font:
+    14px / 1.4 system-ui,
+    sans-serif;
+}
+
+.script-print-bar span {
+  flex: 1;
+  color: #50575e;
+}
+
+.script-print-bar a {
+  color: #2271b1;
+}
+
+.script-print-bar button {
+  padding: 0.4rem 1.25rem;
+  border: 0;
+  border-radius: 2px;
+  background: #2271b1;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.script-print-bar :focus-visible {
+  outline: 2px solid #2271b1;
+  outline-offset: 2px;
+}
+
+.script-print {
+  box-sizing: border-box;
+  width: 8.5in;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 1in;
+  font:
+    12pt / 1.2 "Courier Prime",
+    "Courier New",
+    Courier,
+    monospace;
+}
+
+/* As low as a class, so every rule below wins over it, but above the site's
+   element styles where they're loaded too (Storybook). */
+.script-print :where(p, h1, h2, h3) {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: bold;
+  line-height: inherit;
+  letter-spacing: normal;
+}
+
+.script-print :where(p) {
+  font-weight: inherit;
+}
+
+.script-print a {
+  color: inherit;
+}
+
+/* On screen, a dashed line marks where printing starts a new sheet. */
+@media screen {
+  .script-print-title,
+  .script-print-sheet:not(:last-child) {
+    margin-bottom: 1in;
+    padding-bottom: 1in;
+    border-bottom: 1px dashed #b8bcc2;
+  }
+
+  .script-print-prose h2:not(:first-child) {
+    margin-top: 1in;
+    padding-top: 1in;
+    border-top: 1px dashed #b8bcc2;
+  }
+}
+
+@media print {
+  .script-print-bar {
+    display: none;
+  }
+
+  .script-print {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .script-print-title {
+    break-after: page;
+  }
+
+  .script-print-sheet,
+  .script-print-prose h2:not(:first-child) {
+    break-before: page;
+  }
+
+  /* A chapter starts a third of the way down its sheet. */
+  .script-print-prose h2 {
+    margin-top: 3in;
+  }
+}
+
+.script-print-empty {
+  color: #50575e;
+}
+
+/* The title page */
+
+.script-print-title {
+  display: flex;
+  flex-direction: column;
+  min-height: 8.5in;
+  text-align: center;
+}
+
+.script-print-title h1 {
+  margin-top: 3in;
+  margin-bottom: 1em;
+  text-transform: uppercase;
+}
+
+.script-print-title .script-print-by {
+  margin-top: 2em;
+}
+
+.script-print-title .script-print-draft {
+  margin-top: auto;
+  text-align: start;
+}
+
+.script-print-words {
+  text-align: end;
+}
+
+/* Comic */
+
+.script-print-page-head {
+  margin-bottom: 1.5em;
+  text-transform: uppercase;
+  text-decoration: underline;
+}
+
+/* Not underlined with the page number: an inline block's text isn't. */
+.script-print-count {
+  display: inline-block;
+  margin-inline-start: 1ch;
+  font-weight: normal;
+  text-transform: none;
+}
+
+.script-print-panel {
+  break-inside: avoid;
+}
+
+.script-print-panel + .script-print-panel {
+  margin-top: 1.5em;
+}
+
+.script-print-panel h3 {
+  margin-bottom: 0.5em;
+}
+
+.script-print-lettering {
+  margin: 1em 0 0;
+  padding-inline-start: 1in;
+}
+
+.script-print-lettering li + li {
+  margin-top: 0.5em;
+}
+
+.script-print-lettering li::marker {
+  font-weight: bold;
+}
+
+.script-print-lettering .script-print-cue {
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.script-print-letter-note {
+  font-style: italic;
+}
+
+/* Screenplay */
+
+.script-print.is-screenplay {
+  page: screenplay;
+  line-height: 1;
+}
+
+@media screen {
+  .script-print.is-screenplay {
+    padding: 1in 1in 1in 1.5in;
+  }
+}
+
+@media print {
+  .script-print.is-screenplay {
+    padding: 0 0.5in 0 0.75in;
+  }
+}
+
+.script-print-scene > * + *,
+.script-print-scene + .script-print-scene {
+  margin-top: 1em;
+}
+
+.script-print-scene + .script-print-scene {
+  padding-top: 1em;
+}
+
+.script-print-heading {
+  position: relative;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+
+.script-print-heading.is-primary::before,
+.script-print-heading.is-primary::after {
+  position: absolute;
+  top: 0;
+  content: attr(data-scene);
+}
+
+.script-print-heading.is-primary::before {
+  right: calc(100% + 0.5in);
+}
+
+.script-print-heading.is-primary::after {
+  left: calc(100% + 0.375in);
+}
+
+.script-print-dialogue {
+  break-inside: avoid;
+}
+
+.script-print-dialogue .script-print-cue {
+  margin-inline-start: 2.2in;
+  text-transform: uppercase;
+}
+
+.script-print-parenthetical {
+  max-width: 2in;
+  margin-inline-start: 1.6in;
+}
+
+.script-print-line {
+  max-width: 3.5in;
+  margin-inline-start: 1in;
+}
+
+.script-print-transition {
+  text-align: end;
+  text-transform: uppercase;
+}
+
+/* Novel */
+
+.script-print.is-novel {
+  page: novel;
+  font-family: "Times New Roman", Times, serif;
+  line-height: 2;
+}
+
+.script-print-prose p {
+  text-indent: 0.5in;
+}
+
+.script-print-prose h2 + p,
+.script-print-prose hr + p,
+.script-print-prose > p:first-child {
+  text-indent: 0;
+}
+
+.script-print-prose h2 {
+  margin-bottom: 2em;
+  text-align: center;
+  font-weight: normal;
+}
+
+.script-print-prose h3 {
+  margin-top: 1em;
+  font-weight: normal;
+  font-style: italic;
+}
+
+.script-print-prose hr {
+  margin: 0;
+  border: 0;
+  text-align: center;
+}
+
+.script-print-prose hr::before {
+  content: "#";
+}
+
+.script-print-prose blockquote {
+  margin: 0 0.5in;
+}
+
+.script-print-prose blockquote p {
+  text-indent: 0;
+}
+
+.script-print-prose cite {
+  display: block;
+  font-style: normal;
+  text-align: end;
+}
+
+.script-print-prose cite::before {
+  content: "— ";
+}
+
+.script-print-prose ul,
+.script-print-prose ol {
+  margin: 0;
+  padding-inline-start: 0.5in;
+}

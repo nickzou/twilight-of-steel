@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "category": "text",
+  "textdomain": "twilight-of-steel-core",
+  "name": "twilight/scene",
+  "title": "Scene",
+  "icon": "video-alt2",
+  "description": "A scene of a screenplay: its heading, then action, dialogue and transitions in order. Scenes are numbered by their place in the script.",
+  "keywords": ["screenplay", "script", "scene"],
+  "allowedBlocks": [
+    "twilight/scene-heading",
+    "twilight/script-action",
+    "twilight/script-dialogue",
+    "twilight/script-transition",
+    "twilight/script-note"
+  ],
+  "attributes": {},
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
+}

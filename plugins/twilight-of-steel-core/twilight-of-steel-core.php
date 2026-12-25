@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Twilight of Steel Core
- * Description: Content model for Twilight of Steel: the Codex and the comics.
+ * Description: Content model for Twilight of Steel: the Codex, the comics and their scripts.
  * Version: 1.0.0
  * Requires at least: 7.1.4
  * Requires PHP: 8.4
@@ -18,7 +18,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 // Content lives in this plugin, not the theme, so it survives a theme change.
 // Each file in inc/ owns one content type or taxonomy.
-foreach (['fields', 'design-system', 'icons', 'post-numbers', 'views', 'codex', 'codex-types', 'comic-chapters', 'comic-series', 'timeline', 'autosave', 'blocks', 'comic-blocks', 'seed', 'storybook'] as $file) {
+foreach (['fields', 'design-system', 'admin', 'icons', 'post-numbers', 'views', 'codex', 'codex-types', 'script-formats', 'scripts', 'script-print', 'comic-chapters', 'comic-series', 'timeline', 'autosave', 'blocks', 'comic-blocks', 'seed', 'storybook'] as $file) {
     require_once __DIR__ . "/inc/{$file}.php";
 }
 

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/script-panel",
+  "title": "Script panel",
+  "category": "text",
+  "icon": "format-image",
+  "description": "One panel of a comic script: what the artist draws, then its lettering in reading order.",
+  "keywords": ["comic", "script", "panel"],
+  "textdomain": "twilight-of-steel-core",
+  "parent": ["twilight/script-page"],
+  "allowedBlocks": [
+    "twilight/script-dialogue",
+    "twilight/script-caption",
+    "twilight/script-sfx",
+    "twilight/script-note"
+  ],
+  "attributes": {
+    "description": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
+}

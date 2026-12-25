@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "twilight/script-dialogue",
+  "title": "Dialogue",
+  "category": "text",
+  "icon": "format-chat",
+  "description": "A line of dialogue: who speaks, how, and what they say. A balloon in a comic script, a character's line in a screenplay.",
+  "keywords": ["script", "speech", "balloon", "line"],
+  "textdomain": "twilight-of-steel-core",
+  "parent": ["twilight/script-panel", "twilight/scene"],
+  "attributes": {
+    "speaker": {
+      "type": "string",
+      "default": ""
+    },
+    "character": {
+      "type": "integer",
+      "default": 0
+    },
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "delivery": {
+      "type": "string",
+      "enum": ["", "off", "whisper", "thought", "electronic", "burst", "vo"],
+      "default": ""
+    },
+    "parenthetical": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false,
+    "reusable": false,
+    "className": false,
+    "customClassName": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
+}

@@ -1,0 +1,108 @@
+/*
+ * The admin screens' own styles: the plugin's meta boxes and settings, such
+ * as a comic chapter's Scripts box (views/admin/). Loaded on every admin
+ * screen (inc/admin.php), not on the site or in the editor's canvas.
+ */
+
+/* A script's Format panel (assets/js/script-editor.js): the format, any
+   notice, a comic script's chapter and the Print link, spaced apart. */
+.twilight-script-format {
+  display: grid;
+  gap: 16px;
+}
+
+.twilight-script-print-help {
+  margin: 8px 0 0;
+  color: #757575;
+  font-size: 12px;
+}
+
+/* A novel draft's Word count panel (assets/js/novel-word-count.js): the
+   total, then a row per chapter with its count at the right. */
+.twilight-word-count-total {
+  margin: 0 0 12px;
+}
+
+.twilight-word-count-total strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.twilight-word-count-chapters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.twilight-word-count-chapter {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 0;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-block-start: 1px solid #e0e0e0;
+}
+
+button.twilight-word-count-chapter {
+  cursor: pointer;
+}
+
+button.twilight-word-count-chapter:is(:hover, :focus-visible) {
+  color: var(--wp-admin-theme-color);
+}
+
+.twilight-word-count-number {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: #757575;
+}
+
+/* The script editor's Notes panel (assets/js/script-notes.js): a row per
+   note, where it sits above what it says. */
+.twilight-script-notes-empty {
+  margin: 0;
+  color: #757575;
+}
+
+.twilight-script-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.twilight-script-note {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 0;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-block-start: 1px solid #e0e0e0;
+  cursor: pointer;
+}
+
+.twilight-script-note-where {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #757575;
+}
+
+.twilight-script-note-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.twilight-script-note:is(:hover, :focus-visible) .twilight-script-note-text {
+  color: var(--wp-admin-theme-color);
+}

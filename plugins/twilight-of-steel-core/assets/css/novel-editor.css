@@ -1,0 +1,66 @@
+/*
+ * A novel draft's page in the editor (inc/script-formats.php adds it to the
+ * canvas while a script's format is Novel draft). Set as a book is: a
+ * reading column, paragraphs indented and run together rather than spaced
+ * apart, chapters opening with space above, and scene breaks as a centred
+ * mark rather than a rule.
+ */
+.is-root-container {
+  max-width: 64ch;
+  margin-inline: auto;
+}
+
+.is-root-container > p {
+  margin-block: 0;
+  font-size: var(--wp--preset--font-size--reading);
+  line-height: 1.75;
+  text-indent: 2em;
+}
+
+/* The first paragraph of a chapter or scene starts flush, as in print. */
+.is-root-container > :is(h1, h2, h3, h4, hr, blockquote, ul, ol) + p,
+.is-root-container > p:first-child {
+  text-indent: 0;
+}
+
+.is-root-container > h2 {
+  margin-block: var(--wp--preset--spacing--8) var(--wp--preset--spacing--4);
+}
+
+.is-root-container > h2:first-child {
+  margin-block-start: 0;
+}
+
+.is-root-container > h3 {
+  margin-block: var(--wp--preset--spacing--6) var(--wp--preset--spacing--3);
+}
+
+/* A scene break: three spaced marks in place of the rule. */
+.is-root-container > hr.wp-block-separator {
+  margin-block: var(--wp--preset--spacing--4);
+  border: 0;
+  background: none;
+  text-align: center;
+  color: var(--wp--preset--color--ink-muted);
+}
+
+.is-root-container > hr.wp-block-separator::before {
+  content: "*\2003*\2003*";
+}
+
+.is-root-container > :is(blockquote, ul, ol) {
+  margin-block: var(--wp--preset--spacing--3);
+  font-size: var(--wp--preset--font-size--reading);
+  line-height: 1.75;
+}
+
+/* A quoted letter or epigraph reads as prose, not the site's pull quote. */
+.is-root-container > blockquote :is(p, cite) {
+  font-size: inherit;
+  line-height: inherit;
+  text-indent: 0;
+}
+
+.is-root-container > blockquote cite {
+  color: var(--wp--preset--color--ink-muted);
+}

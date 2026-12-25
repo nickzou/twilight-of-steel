@@ -3,7 +3,8 @@
 // `wp twilight seed`: fills an empty site with the sample content in
 // seed/content.php, so a preview environment (scripts/preview.sh) has
 // something of every kind to look at: Codex entries with a timeline, a comic
-// title with volumes and chapters, pages and blog posts. Images are drawn
+// title with volumes and chapters, a script in each format, pages and blog
+// posts. Images are drawn
 // here rather than shipped. Refuses to run on production, and runs once.
 
 if (!defined('WP_CLI') || !WP_CLI) {
@@ -32,7 +33,7 @@ WP_CLI::add_command('twilight seed', function (array $args, array $assoc_args) {
     require_once ABSPATH . 'wp-admin/includes/media.php';
 
     $seed = require dirname(__DIR__) . '/seed/content.php';
-    $ids = ['image' => [], 'codex' => []];
+    $ids = ['image' => [], 'codex' => [], 'chapter' => []];
 
     // WordPress's starter content.
     foreach (['hello-world' => 'post', 'sample-page' => 'page'] as $slug => $type) {
@@ -99,10 +100,26 @@ WP_CLI::add_command('twilight seed', function (array $args, array $assoc_args) {
             'menu_order' => $chapter['number'],
         ]);
         wp_set_object_terms($id, [$volumes[$chapter['volume']]], 'comic_series');
+        $ids['chapter']["{$chapter['volume']}/{$chapter['number']}"] = $id;
         carbon_set_post_meta($id, 'chapter_number', $chapter['number']);
         set_post_thumbnail($id, $ids['image'][$chapter['image']]);
     }
     WP_CLI::log(sprintf('Wrote a comic: %d volumes, %d chapters.', count($volumes), count($comics['chapters'])));
+
+    // Scripts, one per format. Their format terms are kept in step with the
+    // registry on init (inc/scripts.php), so they exist by now.
+    foreach ($seed['scripts'] as $script) {
+        $id = twilight_seed_post([
+            'post_type' => 'script',
+            'post_title' => $script['title'],
+            'post_content' => twilight_seed_tokens($script['content'](), $ids),
+        ]);
+        wp_set_object_terms($id, $script['format'], 'script_format');
+        if (isset($script['chapter'])) {
+            update_post_meta($id, 'script_chapter', $ids['chapter'][$script['chapter']]);
+        }
+    }
+    WP_CLI::log(sprintf('Wrote %d scripts.', count($seed['scripts'])));
 
     foreach ($seed['pages'] as $page) {
         twilight_seed_post([

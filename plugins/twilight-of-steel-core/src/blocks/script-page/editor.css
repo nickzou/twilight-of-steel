@@ -1,0 +1,94 @@
+/*
+ * Script page, in the editor only: scripts aren't shown on the site. A
+ * working view, so it's plain: no frame, just the page's heading over a
+ * rule, and its panels as rows divided by hairlines.
+ */
+.script-page + .script-page {
+  margin-block-start: var(--wp--preset--spacing--8);
+}
+
+.script-page-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--wp--preset--spacing--3);
+  padding-block-end: var(--wp--preset--spacing--2);
+  border-block-end: 1px solid var(--wp--preset--color--line-strong);
+}
+
+/* Doubled up to outrank the editor's own heading margins. */
+.script-page .script-page-title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--wp--preset--font-family--display);
+  font-size: var(--wp--preset--font-size--data);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wp--preset--color--ink);
+}
+
+.script-page-count {
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  color: var(--wp--preset--color--ink-muted);
+}
+
+.script-page-count.is-crowded {
+  color: var(--wp--preset--color--amber);
+}
+
+/* Plain text in the signal colour. */
+.script-page-turn {
+  font: var(--twilight-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wp--preset--color--cyan);
+}
+
+/* Adding a panel: a quiet dashed row under the last one. */
+.script-page-panels > .block-list-appender {
+  position: static;
+  margin: 0;
+  padding-block: var(--wp--preset--spacing--3);
+  border-block-start: var(--twilight-line);
+}
+
+.script-page-panels > .block-list-appender .block-editor-button-block-appender {
+  min-height: 2rem;
+  padding: 0;
+  color: var(--wp--preset--color--ink-muted);
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--wp--preset--color--line-strong);
+  outline-offset: -1px;
+}
+
+.script-page-panels
+  > .block-list-appender
+  .block-editor-button-block-appender:is(:hover, :focus-visible) {
+  color: var(--wp--preset--color--cyan);
+  outline-color: var(--wp--preset--color--cyan);
+}
+
+/* Adding a page after the last, shown when nothing is selected: the same
+   quiet dashed button, in place of the editor's heavy box. Only in scripts
+   of this format, found by the blocks at their root. */
+.is-root-container:has(> .script-page)
+  > .block-list-appender
+  .block-editor-button-block-appender {
+  min-height: 2rem;
+  padding: 0;
+  color: var(--wp--preset--color--ink-muted);
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--wp--preset--color--line-strong);
+  outline-offset: -1px;
+}
+
+.is-root-container:has(> .script-page)
+  > .block-list-appender
+  .block-editor-button-block-appender:is(:hover, :focus-visible) {
+  color: var(--wp--preset--color--cyan);
+  outline-color: var(--wp--preset--color--cyan);
+}

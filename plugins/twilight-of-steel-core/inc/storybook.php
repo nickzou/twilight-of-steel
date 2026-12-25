@@ -155,3 +155,27 @@ function twilight_storybook_core_blocks(string $section): array
         return [$sample['label'], do_shortcode($html)];
     }, $samples);
 }
+
+// The Script stories (stories/script.stories.ts): the seed's sample script in
+// a format (seed/content.php), printed. A speaker linked to a Codex entry
+// keeps the link if the site has that entry, as a seeded site does.
+function twilight_storybook_script(string $format): array
+{
+    $seed = require dirname(__DIR__) . '/seed/content.php';
+    $script = array_values(array_filter($seed['scripts'], fn (array $script) => $script['format'] === $format))[0] ?? null;
+    if (!$script) {
+        return twilight_script_print_data($format, '', []);
+    }
+
+    $content = preg_replace_callback('/"\{id:codex:([a-z0-9-]+)\}"/', function (array $m): string {
+        $entry = get_page_by_path($m[1], OBJECT, 'codex');
+        return (string) ($entry->ID ?? 0);
+    }, ($script['content'])());
+
+    return twilight_script_print_data($format, $content, [
+        'title' => $script['title'],
+        // The seed writes as the first user.
+        'author' => get_the_author_meta('display_name', 1),
+        'date' => wp_date(get_option('date_format')),
+    ]);
+}
