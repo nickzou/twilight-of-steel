@@ -5,10 +5,16 @@
  */
 
 /* A script's Format panel (assets/js/script-editor.js): the format, any
-   notice, and a comic script's chapter, spaced apart. */
+   notice, a comic script's chapter and the Print link, spaced apart. */
 .twilight-script-format {
   display: grid;
   gap: 16px;
+}
+
+.twilight-script-print-help {
+  margin: 8px 0 0;
+  color: #757575;
+  font-size: 12px;
 }
 
 /* A novel draft's Word count panel (assets/js/novel-word-count.js): the

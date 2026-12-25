@@ -9,20 +9,21 @@
 // A format can bring its own canvas styles (a novel draft's page), added
 // while it's chosen and taken away when it isn't.
 //
-// Comic scripts also pick the comic chapter they become.
+// Comic scripts also pick the comic chapter they become. The panel links the
+// script's printable version (inc/script-print.php).
 (() => {
   const {
     createBlocksFromInnerBlocksTemplate,
     isUnmodifiedDefaultBlock,
     serialize,
   } = wp.blocks;
-  const { ComboboxControl, Notice, RadioControl } = wp.components;
+  const { Button, ComboboxControl, Notice, RadioControl } = wp.components;
   const { dispatch, select, useDispatch, useSelect } = wp.data;
   const { PluginDocumentSettingPanel } = wp.editor;
   const { createElement: h, useEffect, useState } = wp.element;
   const { __ } = wp.i18n;
   const { registerPlugin } = wp.plugins;
-  const { formats, default: fallback } = window.twilightScriptFormats;
+  const { formats, default: fallback, printUrl } = window.twilightScriptFormats;
 
   const formatOf = (terms) =>
     Object.keys(formats).find((slug) => terms?.includes(formats[slug].term)) ??
@@ -93,6 +94,42 @@
     });
   };
 
+  // The printable version shows what's saved, so unsaved changes are flagged.
+  const PrintLink = () => {
+    const { id, dirty } = useSelect((s) => ({
+      id: s("core/editor").getCurrentPostId(),
+      dirty: s("core/editor").isEditedPostDirty(),
+    }));
+
+    return h(
+      "div",
+      { className: "twilight-script-print" },
+      h(
+        Button,
+        {
+          __next40pxDefaultSize: true,
+          variant: "secondary",
+          href: printUrl + id,
+          target: "_blank",
+        },
+        __("Print", "twilight-of-steel-core"),
+      ),
+      h(
+        "p",
+        { className: "twilight-script-print-help" },
+        dirty
+          ? __(
+              "Save first: the printable version shows the script as last saved.",
+              "twilight-of-steel-core",
+            )
+          : __(
+              "Opens the script laid out for paper, without your notes.",
+              "twilight-of-steel-core",
+            ),
+      ),
+    );
+  };
+
   const FormatPanel = () => {
     const { terms, chapter } = useSelect((s) => ({
       terms: s("core/editor").getEditedPostAttribute("script_format"),
@@ -141,6 +178,7 @@
           chapter,
           onChange: (id) => editPost({ meta: { script_chapter: id } }),
         }),
+      h(PrintLink),
     );
   };
 

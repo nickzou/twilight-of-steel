@@ -127,6 +127,8 @@ add_action('enqueue_block_editor_assets', function () {
         'window.twilightScriptFormats = ' . wp_json_encode([
             'formats' => twilight_script_formats_available(),
             'default' => 'comic',
+            // The script's printable version, once its ID is added.
+            'printUrl' => admin_url('admin.php?action=twilight_print_script&post='),
         ]) . ';',
         'before'
     );
