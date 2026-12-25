@@ -16,6 +16,9 @@
 // Page stories: parameters.server.params.page is a path on the site, such as
 // /codex/ironhold/. The page is shown as a visitor gets it, through
 // middleware.js's /site proxy.
+//
+// The toolbar's Media menu shows a story as it prints (a script's printable
+// version, say): see emulatePrint below.
 
 import type { Preview } from "@storybook/server-webpack5";
 
@@ -37,6 +40,7 @@ type Params = {
 
 type Context = {
   args: Record<string, unknown>;
+  globals: { media?: "screen" | "print" };
   parameters: { server?: { params?: Params } };
 };
 
@@ -54,7 +58,50 @@ async function fetchPage(path: string): Promise<string> {
   return `<iframe src="/site${path}" title="${path}" style="display: block; width: 100%; height: 100vh; border: 0"></iframe>`;
 }
 
+// Shows the story as it prints, by swapping "print" and "screen" in its
+// stylesheets' media queries and media attributes: print rules then apply on
+// screen, and screen rules don't. Run as a script in the story's HTML, once
+// each stylesheet has loaded. The browser still doesn't split the story into
+// sheets: page breaks, page numbers and @page margins only show in a print
+// preview. Page stories, in a frame of their own, aren't changed.
+const emulatePrint = `<script>(() => {
+  const swap = (text) => text.replace(/\\b(print|screen)\\b/g, (type) => (type === "print" ? "screen" : "print"));
+  const done = (window.twilightPrintSwapped ??= new WeakSet());
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSImportRule && rule.styleSheet) walk(rule.styleSheet.cssRules);
+      if (rule instanceof CSSMediaRule) rule.media.mediaText = swap(rule.media.mediaText);
+      if (rule.cssRules) walk(rule.cssRules);
+    }
+  };
+  const swapSheet = (sheet) => {
+    if (!sheet || done.has(sheet)) return;
+    done.add(sheet);
+    try { walk(sheet.cssRules); } catch { /* Another site's stylesheet: unreadable. */ }
+  };
+  for (const element of document.querySelectorAll("#storybook-root link[rel=stylesheet], #storybook-root style")) {
+    if (element.media) element.media = swap(element.media);
+    if (element.sheet) swapSheet(element.sheet);
+    else element.addEventListener("load", () => swapSheet(element.sheet), { once: true });
+  }
+})();</script>`;
+
 const preview: Preview = {
+  globalTypes: {
+    media: {
+      description: "Show stories as they look on screen, or as they print",
+      toolbar: {
+        title: "Media",
+        icon: "document",
+        items: [
+          { value: "screen", title: "Screen" },
+          { value: "print", title: "Print" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: { media: "screen" },
   parameters: {
     server: {
       url: "/wp-json/twilight/v1/preview",
@@ -84,7 +131,8 @@ const preview: Preview = {
           const error = await response.json();
           return failure(error.message ?? response.statusText);
         }
-        return response.text();
+        const html = await response.text();
+        return context.globals.media === "print" ? html + emulatePrint : html;
       },
     },
     a11y: { test: "todo" },
